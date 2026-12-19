@@ -20,7 +20,10 @@ services:
       - PUBLIC_DIR=/app/public
     volumes:
       - million-data:/app/data
-
+    # Loopback only: the host cloudflared tunnel (route -> http://localhost:3002)
+    # reaches it; nothing else on the network does.
+    ports:
+      - "127.0.0.1:3002:3002"
     healthcheck:
       test:
         [
