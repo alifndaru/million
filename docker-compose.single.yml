@@ -17,10 +17,10 @@ services:
       - WEBHOOK_URL=${WEBHOOK_URL:-}
       - WEBHOOK_SECRET=${WEBHOOK_SECRET:-}
       - EXECUTOR=${EXECUTOR:-}
+      - PUBLIC_DIR=/app/public
     volumes:
       - million-data:/app/data
-    ports:
-      - "3002:3002"
+
     healthcheck:
       test:
         [
