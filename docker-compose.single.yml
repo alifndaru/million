@@ -1,7 +1,5 @@
-# Single-container deployment (API serves static files too)
-# Simpler for Dokploy single-service deployments
-
-version: "3.8"
+# Single-container deployment (API serves the web UI too)
+# Dipakai untuk Dokploy (Compose, provider Git).
 
 services:
   million:
@@ -12,11 +10,9 @@ services:
     restart: unless-stopped
     environment:
       - NODE_ENV=production
-      - PORT=3001
+      - PORT=3002
       - DATABASE_URL=file:/app/data/million.db
-      # Required
       - HELIUS_API_KEY=${HELIUS_API_KEY}
-      # Optional
       - ANALYSIS_MAX_PAGES=${ANALYSIS_MAX_PAGES:-3}
       - WEBHOOK_URL=${WEBHOOK_URL:-}
       - WEBHOOK_SECRET=${WEBHOOK_SECRET:-}
@@ -24,7 +20,7 @@ services:
     volumes:
       - million-data:/app/data
     ports:
-      - "3001:3001"
+      - "3002:3002"
     healthcheck:
       test:
         [
@@ -33,7 +29,7 @@ services:
           "--no-verbose",
           "--tries=1",
           "--spider",
-          "http://localhost:3001/api/health",
+          "http://localhost:3002/api/health",
         ]
       interval: 30s
       timeout: 10s
