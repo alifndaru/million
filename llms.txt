@@ -4,12 +4,12 @@
 
 To start: Node 24 and a free Helius API key. Not needed to start: a webhook, tunnel, domain, trading wallet or SOL. Without a webhook the live feed uses a websocket and follows up to 25 wallets. Quick start: `git clone https://github.com/Kelows/million && cd million`, open your coding agent there (claude, codex, gemini…) and type "set me up"; or `npx create-million` (clones, installs, checks the Helius key, starts the deck); or `nvm use && npm install && npm start` and open http://localhost:5173.
 
-Key facts: until live trading is switched on it paper-trades with measured slippage and fees; every buy/skip decision is logged with its reason; signals are copy (one sized buy), consensus (several distinct owners, clustered so one operator gets one vote) and ladder (repeated buys); exits are trailing stop, stop loss, breakeven ratchet and mirror/consensus exits, checked every 5 seconds on Jupiter prices; live swaps go through Jupiter with a 0.25% developer fee that FEE_BPS can lower or turn off; money is shown in SOL, market data in USD. Experimental software, no warranty, not financial advice.
+Key facts: until live trading is switched on it paper-trades with measured slippage and fees; every buy/skip decision is logged with its reason; signals are copy (one sized buy), consensus (several distinct owners, clustered so one operator gets one vote) and ladder (repeated buys); exits are trailing stop, stop loss, breakeven ratchet and mirror/consensus exits, checked every 5 seconds on Jupiter prices; live swaps go through Jupiter; money is shown in SOL, market data in USD. Experimental software, no warranty, not financial advice.
 
 ## Docs
 
 - [README](https://github.com/Kelows/million/blob/main/README.md): what it is, the agent-first start, how it works, comparison with hosted bots, FAQ
-- [Guide](https://github.com/Kelows/million/blob/main/docs/GUIDE.md): setup by hand, live feed and webhooks (Cloudflare Tunnel, ngrok), paper and live trading, developer fee, research tools, security, layout
+- [Guide](https://github.com/Kelows/million/blob/main/docs/GUIDE.md): setup by hand, live feed and webhooks (Cloudflare Tunnel, ngrok), paper and live trading, research tools, security, layout
 - [AGENTS.md](https://github.com/Kelows/million/blob/main/AGENTS.md): instructions for coding agents, the local API routes, safety rules
 - [million-mcp](https://github.com/Kelows/million/blob/main/packages/million-mcp/README.md): MCP server (`npx -y million-mcp`) with 14 tools for Claude Desktop, Cursor, VS Code and other MCP clients
 - [License (MIT)](https://github.com/Kelows/million/blob/main/LICENSE)

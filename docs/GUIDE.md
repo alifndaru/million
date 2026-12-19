@@ -141,11 +141,6 @@ machine. The executor enforces its own hard limits under whatever the strategy
 asks for: `LOCAL_MAX_TRADE_SOL` (default 0.25 ◎ per trade) and
 `LOCAL_MIN_BALANCE_SOL` (default 0.05 ◎ kept for fees).
 
-### Developer fee
-
-Each live swap pays a **0.25% fee** to the maintainer, in SOL, through Jupiter
-(paper fills include it too). `FEE_BPS` in `apps/api/.env` lowers it; `FEE_BPS=0`
-turns it off. If the fee can't be collected, the swap goes through without it.
 
 ## Research tools
 

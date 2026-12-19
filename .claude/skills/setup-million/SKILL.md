@@ -158,8 +158,7 @@ If it reports an existing wallet, stop and ask them what it is: never overwrite 
 > With live trading on, every signal that clears your rules is bought with real
 > SOL from a trading wallet, automatically, with no confirmation. Meme coins can
 > go to zero. Only fund that wallet with money you can lose. The authors are not
-> responsible for losses. There is also a 0.25% developer fee per swap, which
-> you can lower or turn off with `FEE_BPS`.
+> responsible for losses. 
 >
 > If you want to go ahead, type this sentence exactly:
 > **I understand every signal will spend real SOL and I can lose all of it**

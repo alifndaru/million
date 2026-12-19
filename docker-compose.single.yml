@@ -1,0 +1,43 @@
+# Single-container deployment (API serves static files too)
+# Simpler for Dokploy single-service deployments
+
+version: "3.8"
+
+services:
+  million:
+    build:
+      context: .
+      dockerfile: Dockerfile.single
+    container_name: million
+    restart: unless-stopped
+    environment:
+      - NODE_ENV=production
+      - PORT=3001
+      - DATABASE_URL=file:/app/data/million.db
+      # Required
+      - HELIUS_API_KEY=${HELIUS_API_KEY}
+      # Optional
+      - ANALYSIS_MAX_PAGES=${ANALYSIS_MAX_PAGES:-3}
+      - WEBHOOK_URL=${WEBHOOK_URL:-}
+      - WEBHOOK_SECRET=${WEBHOOK_SECRET:-}
+      - EXECUTOR=${EXECUTOR:-}
+    volumes:
+      - million-data:/app/data
+    ports:
+      - "3001:3001"
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "wget",
+          "--no-verbose",
+          "--tries=1",
+          "--spider",
+          "http://localhost:3001/api/health",
+        ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+volumes:
+  million-data:

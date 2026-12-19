@@ -1,0 +1,47 @@
+# Dokploy Configuration
+# Copy this content to Dokploy's compose configuration
+
+version: "3.8"
+
+services:
+  million:
+    build:
+      context: .
+      dockerfile: Dockerfile.single
+    restart: unless-stopped
+    environment:
+      - NODE_ENV=production
+      - PORT=3001
+      - DATABASE_URL=file:/app/data/million.db
+      - HELIUS_API_KEY=${HELIUS_API_KEY}
+      - ANALYSIS_MAX_PAGES=${ANALYSIS_MAX_PAGES:-3}
+      - WEBHOOK_URL=${WEBHOOK_URL:-}
+      - WEBHOOK_SECRET=${WEBHOOK_SECRET:-}
+    volumes:
+      - million-data:/app/data
+    ports:
+      - "3001:3001"
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "wget",
+          "--no-verbose",
+          "--tries=1",
+          "--spider",
+          "http://localhost:3001/api/health",
+        ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 15s
+    labels:
+      - "dokploy.enable=true"
+      - "dokploy.http.routers.million.rule=Host(`${DOMAIN:-localhost}`)"
+      - "dokploy.http.routers.million.entrypoints=websecure"
+      - "dokploy.http.routers.million.tls.certresolver=letsencrypt"
+      - "dokploy.http.services.million.loadbalancer.server.port=3001"
+
+volumes:
+  million-data:
+    driver: local

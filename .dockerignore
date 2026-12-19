@@ -1,0 +1,55 @@
+# Dependencies
+node_modules/
+**/node_modules/
+
+# Build outputs (rebuilt in container)
+dist/
+**/dist/
+
+# Development files
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+.env
+apps/api/.env
+
+# Git
+.git/
+.gitignore
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Secrets (NEVER include these)
+*.pem
+*.key
+keypair*.json
+*.keypair.json
+id.json
+.million/
+
+# Documentation (not needed in container)
+docs/
+*.md
+!README.md
+
+# Tools (dev only)
+tools/
+mprocs.yaml
+
+# Marketing
+marketing/
+
+# Test/temp
+*.log
+*.tmp
+coverage/
+.nyc_output/

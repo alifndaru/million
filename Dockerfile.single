@@ -1,0 +1,60 @@
+# Single container: API + static file serving
+# Best for simple Dokploy deployment
+
+FROM node:24-alpine AS builder
+
+WORKDIR /app
+
+RUN apk add --no-cache python3 make g++
+
+# Copy and install
+COPY package*.json ./
+COPY apps/api/package*.json ./apps/api/
+COPY apps/web/package*.json ./apps/web/
+COPY packages/shared/package*.json ./packages/shared/
+
+RUN npm ci --ignore-scripts
+
+COPY . .
+
+# Build everything
+RUN npm run build -w packages/shared
+RUN npm run build -w apps/api
+RUN npm run build -w apps/web
+RUN cd apps/api && npx prisma generate
+
+# Production
+FROM node:24-alpine
+
+WORKDIR /app
+
+RUN apk add --no-cache sqlite
+
+RUN addgroup -g 1001 -S million && \
+    adduser -S million -u 1001 -G million
+
+# Copy built assets
+COPY --from=builder /app/package*.json ./
+COPY --from=builder /app/node_modules ./node_modules
+COPY --from=builder /app/apps/api/dist ./apps/api/dist
+COPY --from=builder /app/apps/api/package.json ./apps/api/
+COPY --from=builder /app/apps/api/node_modules ./apps/api/node_modules
+COPY --from=builder /app/apps/api/prisma ./apps/api/prisma
+COPY --from=builder /app/apps/web/dist ./public
+COPY --from=builder /app/packages/shared/dist ./packages/shared/dist
+COPY --from=builder /app/packages/shared/package.json ./packages/shared/
+
+RUN mkdir -p /app/data && chown -R million:million /app
+
+USER million
+
+ENV NODE_ENV=production
+ENV PORT=3001
+ENV DATABASE_URL="file:/app/data/million.db"
+
+EXPOSE 3001
+
+HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
+    CMD wget --no-verbose --tries=1 --spider http://localhost:3001/api/health || exit 1
+
+CMD ["sh", "-c", "cd apps/api && npx prisma db push --skip-generate && node dist/main.js"]

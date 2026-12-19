@@ -1,0 +1,65 @@
+# Docker Compose for million whale deck
+# Use this for Dokploy or local Docker deployment
+
+version: '3.8'
+
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: million-api
+    restart: unless-stopped
+    environment:
+      - NODE_ENV=production
+      - PORT=3001
+      - DATABASE_URL=file:/app/data/million.db
+      # Required - get free key at https://dashboard.helius.dev
+      - HELIUS_API_KEY=${HELIUS_API_KEY}
+      # Optional - analysis depth (default 3, max ~10)
+      - ANALYSIS_MAX_PAGES=${ANALYSIS_MAX_PAGES:-3}
+      # Optional - webhook mode (for >25 wallets)
+      - WEBHOOK_URL=${WEBHOOK_URL:-}
+      - WEBHOOK_SECRET=${WEBHOOK_SECRET:-}
+      # Optional - live trading (DANGEROUS - real money!)
+      - EXECUTOR=${EXECUTOR:-}
+      - EXECUTOR_KEYPAIR_PATH=${EXECUTOR_KEYPAIR_PATH:-}
+      - LOCAL_MAX_TRADE_SOL=${LOCAL_MAX_TRADE_SOL:-0.25}
+      - LOCAL_MIN_BALANCE_SOL=${LOCAL_MIN_BALANCE_SOL:-0.05}
+    volumes:
+      # Persist SQLite database
+      - million-data:/app/data
+      # Mount keypair for live trading (optional)
+      - ${KEYPAIR_HOST_PATH:-/dev/null}:/app/keypair.json:ro
+    ports:
+      - "3001:3001"
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:3001/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    networks:
+      - million-net
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile.web
+    container_name: million-web
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    depends_on:
+      api:
+        condition: service_healthy
+    networks:
+      - million-net
+
+volumes:
+  million-data:
+    driver: local
+
+networks:
+  million-net:
+    driver: bridge

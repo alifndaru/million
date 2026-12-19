@@ -183,7 +183,7 @@ with real SOL without asking, within the per-trade cap you set.
 
 **How do I set it up by hand, add a webhook or go live?**
 The [guide](docs/GUIDE.md) covers setup, the live feed (Cloudflare Tunnel or
-ngrok), live trading, the developer fee and security.
+ngrok), live trading, and security.
 
 **How does it find whales?**
 From tokens: pull a token's biggest buyers, analyze their trading history, and
