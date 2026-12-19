@@ -36,8 +36,8 @@ services:
         ]
       interval: 30s
       timeout: 10s
-      retries: 3
-      start_period: 15s
+      retries: 5
+      start_period: 120s
     networks:
       - million-net
 
@@ -49,8 +49,7 @@ services:
     environment:
       - TUNNEL_TOKEN=${TUNNEL_TOKEN}
     depends_on:
-      million:
-        condition: service_healthy
+      - million
     networks:
       - million-net
 
