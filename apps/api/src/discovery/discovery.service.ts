@@ -30,6 +30,7 @@ const INFRA_ADDRESSES = new Set<string>([
 const DEFAULT_DEEP_BUCKETS = 24; // time checkpoints sampled across the token's life
 const EARLY_MAX_CANDIDATES = 50;
 
+
 /**
  * Early AND big. `earlyScore` (sum of 1/rank) says how early a wallet was;
  * log(1 + SOL) says how much it committed without letting one huge buy dominate.
@@ -338,7 +339,20 @@ export class DiscoveryService {
    * Win rate is shown alongside, not folded in: a wallet can be early and still lose.
    */
   async earlyRanking(minTokens: number, limit: number): Promise<EarlyRankingRow[]> {
-    const rows = await this.prisma.earlyBuyer.findMany({ select: { wallet: true, mint: true, rank: true, boughtSol: true } });
+    // Filter in the database: only wallets that reached minTokens come back, so the table
+    // is never loaded whole. No `take` here: a cap before scoring would drop wallets by
+    // address order, not by rank. Ranking is applied to the full qualifying set, then
+    // sliced to `limit`. Memory grows with qualifying wallets, not with all rows.
+    const qualifying = await this.prisma.earlyBuyer.groupBy({
+      by: ['wallet'],
+      _count: { _all: true },
+      having: { wallet: { _count: { gte: minTokens } } },
+    });
+    if (!qualifying.length) return [];
+    const rows = await this.prisma.earlyBuyer.findMany({
+      where: { wallet: { in: qualifying.map((q) => q.wallet) } },
+      select: { wallet: true, mint: true, rank: true, boughtSol: true },
+    });
     const byWallet = new Map<string, { tokens: Set<string>; earlyScore: number; solSum: number; bestRank: number }>();
     for (const r of rows) {
       const e = byWallet.get(r.wallet) ?? { tokens: new Set<string>(), earlyScore: 0, solSum: 0, bestRank: Number.MAX_SAFE_INTEGER };
