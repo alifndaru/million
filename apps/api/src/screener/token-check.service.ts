@@ -7,6 +7,7 @@ import { JupiterService } from '../analysis/jupiter.service';
 import { PrismaService } from '../prisma.service';
 
 import { analyzeLaunch, isBundled, type BundleResult, type LaunchBuy } from './bundle';
+import { INFRA_ADDRESSES } from '../analysis/venues';
 
 const TOKEN_PROGRAM = 'TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA';
 // shown in the report but excluded from the verdict; see the verdict block
@@ -325,7 +326,7 @@ export class TokenCheckService {
 
     // informational checks are shown but never move the verdict: bundling is a
     // heuristic still being measured, so it must not start blocking trades
-    const launch = await this.launchBundle(mint, holders?.totalSupply ?? null).catch(() => null);
+    const launch = await this.launchBundle(mint, holders?.totalSupply ?? null, new Set([...vaults, ...INFRA_ADDRESSES])).catch(() => null);
     if (launch) {
       push(
         'launch-bundle', 'Launch bundle',
@@ -369,7 +370,7 @@ export class TokenCheckService {
    * only (one enhanced call plus an index walk capped at LAUNCH_INDEX_CALLS), so a
    * gauntlet run cannot spend more than that. Null when history is unreadable.
    */
-  private async launchBundle(mint: string, supply: number | null): Promise<BundleResult | null> {
+  private async launchBundle(mint: string, supply: number | null, venues: Set<string>): Promise<BundleResult | null> {
     const ordered = await this.helius.signatureIndex(mint, 0, LAUNCH_INDEX_CALLS);
     if (!ordered.length) return null;
     // oldest 100 signatures: the page just older than the cursor at len - 101
@@ -381,6 +382,9 @@ export class TokenCheckService {
     for (const tx of txs) {
       for (const t of tx.tokenTransfers ?? []) {
         if (t.mint !== mint || !t.toUserAccount || !t.tokenAmount) continue;
+        // a transfer out of a pool or router is a sale by the venue, not a buy by a wallet
+        if (t.fromUserAccount && venues.has(t.fromUserAccount)) continue;
+        if (venues.has(t.toUserAccount)) continue; // LP vaults and AMM authorities receive tokens too
         buys.push({ wallet: t.toUserAccount, timestamp: tx.timestamp, tokenAmount: t.tokenAmount });
       }
     }

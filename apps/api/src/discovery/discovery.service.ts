@@ -5,6 +5,7 @@ import { DexScreenerService } from '../analysis/dexscreener.service';
 import { SolPriceService, type SolPriceAt } from '../analysis/sol-price';
 import { computeMetrics } from '../analysis/metrics';
 import { PrismaService } from '../prisma.service';
+import { INFRA_ADDRESSES } from '../analysis/venues';
 
 const WSOL = 'So11111111111111111111111111111111111111112';
 const USDC = 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v';
@@ -18,14 +19,7 @@ const PREVIEW_CONCURRENCY = 3;
 // Venues and routers that appear on both sides of trades they never "own".
 // Seeded with the obvious ones; extend from the sampler in tools/find-infra.mjs,
 // which finds addresses that are top buyers across unrelated tokens.
-const INFRA_ADDRESSES = new Set<string>([
-  '5Q544fKrFoe6tsEbD7S8EmxGTJYAKtTVhAW5Q5pge4j1', // Raydium AMM v4 authority
-  'GpMZbSM2GgvTKHJirzeGfMFoaZ8UR2X7F4v8vHTvxFbL', // Raydium CPMM authority
-  '39azUYFWPz3VHgKCf3VChUwbpURdCHRxjWVowf5jUJjg', // pump.fun fee recipient
-  'CebN5WGQ4jvEPvsVU4EoHEpgzq1VV7AbicfhtW4xC9iM', // Jupiter referral
-  'JUP6LkbZbjS1jKKwapdHNy74zcZ3tLUZoi5QNyVTaV4', // Jupiter v6
-  'ARu4n5mFdZogZAravu7CcizaojWnS6oqka37gdLT5SZn', // sampler: top buyer on 4/6 unrelated tokens
-]);
+
 
 const DEFAULT_DEEP_BUCKETS = 24; // time checkpoints sampled across the token's life
 const EARLY_MAX_CANDIDATES = 50;
