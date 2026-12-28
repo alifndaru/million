@@ -453,6 +453,7 @@ export interface CrawlerRunSummary {
 
 export interface CrawlerStatus {
   config: CrawlerConfig;
+  helius: { exhausted: boolean; since: string | null; reason: string | null };
   running: boolean;
   deepRunning: boolean;
   nextRunAt: string | null;

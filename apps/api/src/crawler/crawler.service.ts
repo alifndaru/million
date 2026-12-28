@@ -17,6 +17,7 @@ import { DiscoveryService } from '../discovery/discovery.service';
 import { WalletsService } from '../wallets/wallets.service';
 import { TokenCheckService } from '../screener/token-check.service';
 import { OwnersService } from '../analysis/owners.service';
+import { HeliusQuotaExhausted, heliusQuota } from '../analysis/helius-quota';
 import { MoversService } from '../analysis/movers.service';
 import { TokensService } from '../tokens/tokens.service';
 
@@ -89,6 +90,7 @@ export class CrawlerService implements OnModuleInit, OnModuleDestroy {
     const runs = await this.prisma.crawlerRun.findMany({ orderBy: { id: 'desc' }, take: 8 });
     return {
       config: await this.getConfig(),
+      helius: heliusQuota.current, // exhausted credits are shown here, not buried in a run log
       running: this.running,
       deepRunning: this.deepRunning,
       nextRunAt: this.nextRunAt?.toISOString() ?? null,
@@ -206,7 +208,10 @@ export class CrawlerService implements OnModuleInit, OnModuleDestroy {
           .slice(0, config.maxWalletsReanalyzed);
         for (const w of stale) {
           if (credits < analyzePages || this.stopRequested) break;
-          await this.wallets.analyze(w.address).catch((e) => say(`  reanalyze ${w.address.slice(0, 8)} failed: ${e.message}`));
+          await this.wallets.analyze(w.address).catch((e) => {
+            if (e instanceof HeliusQuotaExhausted) this.stopRequested = true; // every remaining call would fail the same way
+            say(`  reanalyze ${w.address.slice(0, 8)} failed: ${e.message}`);
+          });
           credits -= analyzePages;
           stats.walletsReanalyzed++;
         }
@@ -315,7 +320,10 @@ export class CrawlerService implements OnModuleInit, OnModuleDestroy {
               if (stats.walletsAbsorbed >= config.maxWalletsAbsorbed || credits < analyzePages || this.stopRequested) break;
               await this.wallets.import({ wallets: [c.address], source: 'crawler' });
               await new Promise((r) => setTimeout(r, 400)); // breathe between analyses — bursts trip rate limits
-              await this.wallets.analyze(c.address).catch((e) => say(`  absorb-analyze ${c.address.slice(0, 8)} failed: ${e.message}`));
+              await this.wallets.analyze(c.address).catch((e) => {
+                if (e instanceof HeliusQuotaExhausted) this.stopRequested = true;
+                say(`  absorb-analyze ${c.address.slice(0, 8)} failed: ${e.message}`);
+              });
               credits -= analyzePages;
               // the FULL analysis is the arbiter — the preview only bought a ticket.
               // Same exclusions as the preview filter: infra/farmed out, SNIPERS ALLOWED
@@ -344,6 +352,7 @@ export class CrawlerService implements OnModuleInit, OnModuleDestroy {
       stats.creditsUsed = config.creditsPerIteration - credits;
       say(this.stopRequested ? `stopped by user · ${stats.creditsUsed} credits used` : `done · ${stats.creditsUsed} credits used`);
     } catch (err) {
+      if (err instanceof HeliusQuotaExhausted) say(`run stopped: ${err.message}`);
       say(`iteration error: ${err instanceof Error ? err.message : 'unknown'}`);
     } finally {
       await this.prisma.crawlerRun.update({

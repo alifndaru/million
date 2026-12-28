@@ -1,5 +1,6 @@
 import { Injectable, ServiceUnavailableException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { heliusQuota, isQuotaExhausted } from './helius-quota';
 
 // Vault owners the pair-address exclusion can't see: these AMMs hold liquidity
 // under a global authority, not the pool account itself.
@@ -43,6 +44,29 @@ const RPC = 'https://mainnet.helius-rpc.com';
 export class HeliusService {
   constructor(private readonly config: ConfigService) {}
 
+  /** Shared across every HeliusService instance. See helius-quota.ts. */
+  private get quota() {
+    return heliusQuota;
+  }
+
+  /**
+   * Every outgoing Helius call goes through here, so a quota response latches the
+   * shared state no matter which method made the call. Returns the response for
+   * normal handling; throws if the state was already latched.
+   */
+  private async guardedFetch(url: string | URL, init?: RequestInit): Promise<Response> {
+    this.quota.assertNotExhausted();
+    const res = await fetch(url, init);
+    if (res.status === 429 || res.status === 403) {
+      const body = await res.clone().text().catch(() => '');
+      if (isQuotaExhausted(res.status, body)) {
+        this.quota.markExhausted(`HTTP ${res.status} dari Helius: ${body.slice(0, 120)}`);
+        this.quota.assertNotExhausted();
+      }
+    }
+    return res;
+  }
+
   get hasKey(): boolean {
     return Boolean(this.config.get<string>('HELIUS_API_KEY'));
   }
@@ -78,8 +102,8 @@ export class HeliusService {
     url.searchParams.set('api-key', this.key());
     url.searchParams.set('limit', '100');
     url.searchParams.set('before', before);
-    const res = await fetch(url, { signal: AbortSignal.timeout(30_000) }).catch(() => null);
-    if (!res?.ok) return [];
+    const res = await this.guardedFetch(url, { signal: AbortSignal.timeout(30_000) }).catch(() => null);
+      if (!res?.ok) return [];
     return (await res.json()) as HeliusTx[];
   }
 
@@ -171,12 +195,13 @@ export class HeliusService {
       url.searchParams.set('limit', '100');
       if (before) url.searchParams.set('before', before);
 
-      let res = await fetch(url, { signal: AbortSignal.timeout(30_000) });
+      let res = await this.guardedFetch(url, { signal: AbortSignal.timeout(30_000) });
       if (res.status === 404) break; // no transaction history for this address
-      // 429: retry with backoff — bursts (deep runs) must not poison analyses with empty data
+      // 429: retry with backoff — bursts (deep runs) must not poison analyses with empty data.
+      // A quota response already threw inside guardedFetch, so only passing throttles get here.
       for (let attempt = 0; res.status === 429 && attempt < 3; attempt++) {
         await new Promise((r) => setTimeout(r, 2_000 * (attempt + 1)));
-        res = await fetch(url, { signal: AbortSignal.timeout(30_000) });
+        res = await this.guardedFetch(url, { signal: AbortSignal.timeout(30_000) });
       }
       if (res.status === 429) {
         truncated = true; // still throttled after retries — give up on remaining pages
@@ -195,7 +220,7 @@ export class HeliusService {
   }
 
   private async rpc<T>(method: string, params: unknown): Promise<T> {
-    const res = await fetch(`${RPC}/?api-key=${this.key()}`, {
+    const res = await this.guardedFetch(`${RPC}/?api-key=${this.key()}`, {
       signal: AbortSignal.timeout(30_000),
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -321,7 +346,7 @@ export class HeliusService {
     const out = new Map<string, TokenMeta>();
     if (!this.hasKey || mints.length === 0) return out;
     for (let i = 0; i < mints.length; i += 1000) {
-      const res = await fetch(`${RPC}/?api-key=${this.key()}`, {
+      const res = await this.guardedFetch(`${RPC}/?api-key=${this.key()}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

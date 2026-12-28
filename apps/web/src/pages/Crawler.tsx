@@ -87,6 +87,17 @@ export function Crawler() {
         </div>
       </div>
 
+      {status?.helius.exhausted && (
+        <div className="panel p-4 border border-loss">
+          <div className="text-loss font-bold text-xs font-mono tracking-widest">KREDIT HELIUS HABIS</div>
+          <p className="text-sm text-dim mt-1">
+            Crawler dan analisis dihentikan sejak {status.helius.since ? new Date(status.helius.since).toLocaleString('id-ID') : '—'}.
+            Ganti HELIUS_API_KEY di server lalu restart API. Status ini bertahan sampai itu dilakukan.
+          </p>
+          <p className="text-xs text-dim mt-1 font-mono">{status.helius.reason}</p>
+        </div>
+      )}
+
       <div className="panel p-4 flex flex-col gap-4">
         <div className="flex items-center justify-between gap-4 flex-wrap">
           <span className="eyebrow">Konfigurasi</span>
