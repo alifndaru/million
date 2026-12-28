@@ -8,25 +8,24 @@ import { RugcheckService } from '../screener/rugcheck.service';
 import { JupiterService } from '../analysis/jupiter.service';
 import { TokenCheckService } from '../screener/token-check.service';
 import { DiscoveryService } from '../discovery/discovery.service';
-import { GemsService } from '../gems/gems.service';
+import { GemsModule } from '../gems/gems.module';
 import { WalletsService } from '../wallets/wallets.service';
 import { PrismaService } from '../prisma.service';
 import { CrawlerController } from './crawler.controller';
 import { CrawlerService } from './crawler.service';
 import { MoversService } from '../analysis/movers.service';
-import { OutcomeService } from '../tokens/outcome.service';
+
 import { TokensService } from '../tokens/tokens.service';
 import { EventsBusModule } from '../common/events.bus';
 
 @Module({
-  imports: [EventsBusModule],
+  imports: [EventsBusModule, GemsModule],
   controllers: [CrawlerController],
   providers: [
     CrawlerService,
-    OutcomeService,
     MoversService,
     TokensService,
-    GemsService,
+
     DiscoveryService,
     WalletsService,
     ConsensusService,

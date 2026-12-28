@@ -14,5 +14,8 @@ import { OutcomeService } from '../tokens/outcome.service';
   controllers: [GemsController],
   providers: [GemsService, OutcomeService, ConsensusService, TokenCheckService, DexScreenerService, RugcheckService,
     JupiterService, HeliusService, PrismaService],
+  // one GemsService for the whole app: its `running` guard must see every run,
+  // including the ones the crawler starts
+  exports: [GemsService],
 })
 export class GemsModule {}
