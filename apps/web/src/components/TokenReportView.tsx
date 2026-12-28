@@ -1,6 +1,7 @@
-import type { CheckStatus, TokenReport } from '@million/shared';
+import type { CheckStatus, TokenCheck, TokenReport } from '@million/shared';
 import { Addr } from './Addr';
 import { fmtAgo } from '../lib/format';
+import { copyFor, groupChecks, verdictReason } from '../lib/checkCopy';
 
 export const STATUS_STYLE: Record<CheckStatus, { label: string; text: string; border: string }> = {
   pass: { label: 'LOLOS', text: 'text-profit', border: 'border-profit' },
@@ -17,6 +18,34 @@ const VERDICT_COPY: Record<CheckStatus, string> = {
 };
 
 const fmtUsd = (n: number | null) => (n === null ? '—' : `$${Math.round(n).toLocaleString('en-US')}`);
+
+function CheckGroup({ title, hint, checks }: { title: string; hint: string; checks: TokenCheck[] }) {
+  if (!checks.length) return null;
+  return (
+    <div className="panel mb-4">
+      <div className="px-4 pt-4 pb-1 eyebrow">{title} · {checks.length}</div>
+      <p className="px-4 pb-2 text-xs text-dim">{hint}</p>
+      <ul>
+        {checks.map((check) => {
+          const copy = copyFor(check);
+          return (
+            <li key={check.id} className="border-t border-line px-4 py-3 flex gap-4 items-start" title={check.label}>
+              <span className={`font-mono text-xs font-bold w-16 shrink-0 mt-0.5 ${STATUS_STYLE[check.status].text}`}>
+                {STATUS_STYLE[check.status].label}
+              </span>
+              <span className="flex-1">
+                <span className="text-sm text-ink">{copy.title}</span>
+                {check.value && <span className="ml-2 font-mono text-xs text-bright">{check.value}</span>}
+                <span className="block text-xs text-dim mt-0.5">{copy.why}</span>
+                <span className="block text-[0.65rem] text-dim/70 mt-0.5 font-mono">{check.detail}</span>
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
 
 export function TokenReportView({ report, headerExtra }: { report: TokenReport; headerExtra?: React.ReactNode }) {
   return (
@@ -35,7 +64,8 @@ export function TokenReportView({ report, headerExtra }: { report: TokenReport; 
             {headerExtra}
           </span>
         </div>
-        <p className="text-sm text-dim mt-2">{VERDICT_COPY[report.verdict]}</p>
+        <p className="text-sm text-ink mt-2">{verdictReason(report.checks)}</p>
+        <p className="text-xs text-dim mt-1">{VERDICT_COPY[report.verdict]}</p>
         <div className="flex flex-wrap gap-x-6 gap-y-1 mt-3 text-xs font-mono text-dim">
           <span>price {report.priceUsd !== null ? `$${report.priceUsd}` : '—'}</span>
           <span>liq {fmtUsd(report.liquidityUsd)}</span>
@@ -50,23 +80,8 @@ export function TokenReportView({ report, headerExtra }: { report: TokenReport; 
         </div>
       </div>
 
-      <div className="panel">
-        <div className="px-4 pt-4 pb-2 eyebrow">Checks · {report.checks.length}</div>
-        <ul>
-          {report.checks.map((check) => (
-            <li key={check.id} className="border-t border-line px-4 py-3 flex gap-4 items-start">
-              <span className={`font-mono text-xs font-bold w-12 shrink-0 mt-0.5 ${STATUS_STYLE[check.status].text}`}>
-                {STATUS_STYLE[check.status].label}
-              </span>
-              <span className="flex-1">
-                <span className="text-sm text-ink">{check.label}</span>
-                {check.value && <span className="ml-2 font-mono text-xs text-bright">{check.value}</span>}
-                <span className="block text-xs text-dim mt-0.5">{check.detail}</span>
-              </span>
-            </li>
-          ))}
-        </ul>
-      </div>
+      <CheckGroup title="Menentukan hasil" hint="Cek ini bisa membuat token ditolak." checks={groupChecks(report.checks).decisive} />
+      <CheckGroup title="Informasi saja" hint="Tidak mengubah hasil. Baca untuk memahami risikonya." checks={groupChecks(report.checks).info} />
     </>
   );
 }
