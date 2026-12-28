@@ -45,7 +45,7 @@ export function Rules() {
 
       <div className="panel p-4">
         <div className="eyebrow">
-          Preset{c.strategyPreset && <span className="normal-case tracking-normal text-neon"> · berdasarkan {c.strategyPreset}</span>}
+          Preset{c.strategyPreset && <span className="normal-case tracking-normal text-neon"> · berdasarkan {STRATEGY_PRESETS.find((p) => p.name === c.strategyPreset)?.label ?? c.strategyPreset}</span>}
         </div>
         <p className="text-xs text-dim mt-1 mb-3">Titik awal yang konsisten, bukan pengunci — semua pengaturan di bawah tetap bisa diedit setelah diterapkan.</p>
         <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-3">
@@ -54,12 +54,12 @@ export function Rules() {
               key={p.id}
               className={`btn py-2! px-3! text-left h-full ${c.strategyPreset === p.name ? '' : 'opacity-60'}`}
               onClick={() => {
-                if (!window.confirm(`Terapkan "${p.name}"?\n\n${p.tagline}\n\nMenimpa pengaturan dan threshold. Pertimbangkan reset book — perubahan aturan di tengah eksperimen memecah data.`)) return;
+                if (!window.confirm(`Terapkan "${p.label}"?\n\n${p.tagline}\n\nMenimpa pengaturan dan threshold. Pertimbangkan reset book — perubahan aturan di tengah eksperimen memecah data.`)) return;
                 setC({ ...c, ...p.opportunity, strategyPreset: p.name });
                 if (crawler?.config) saveCrawler.mutate({ ...crawler.config, thresholds: { ...crawler.config.thresholds, ...p.thresholds } });
               }}
             >
-              <span className="font-bold block">{p.name}</span>
+              <span className="font-bold block">{p.label}</span>
               <span className="text-[0.7rem] leading-snug normal-case tracking-normal text-dim block mt-1">{p.tagline}</span>
             </button>
           ))}

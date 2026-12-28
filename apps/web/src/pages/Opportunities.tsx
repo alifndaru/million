@@ -225,7 +225,7 @@ function PresetBar({ config, setConfig }: { config: OpportunityConfig; setConfig
   const saveCrawler = useSetCrawlerConfig();
   return (
     <div className="panel p-4 flex flex-col gap-2">
-      <span className="eyebrow">Strategy presets — a starting point, then tweak the knobs{config.strategyPreset && <span className="normal-case tracking-normal text-neon"> · based on {config.strategyPreset}</span>}</span>
+      <span className="eyebrow">Preset strategi — titik awal, lalu atur sendiri{config.strategyPreset && <span className="normal-case tracking-normal text-neon"> · berdasarkan {STRATEGY_PRESETS.find((p) => p.name === config.strategyPreset)?.label ?? config.strategyPreset}</span>}</span>
       <div className="flex flex-wrap gap-3">
         {STRATEGY_PRESETS.map((p) => (
           <button
@@ -235,12 +235,12 @@ function PresetBar({ config, setConfig }: { config: OpportunityConfig; setConfig
             onClick={() => {
               const changes = Object.entries(p.opportunity).map(([k, v]) => `${k}=${v}`).join(', ');
               const th = Object.entries(p.thresholds).map(([k, v]) => `${k}=${v}`).join(', ');
-              if (!window.confirm(`Apply "${p.name}"?\n\n${p.tagline}\n\nSets: ${changes}\nGauntlet: ${th}\n\nYour other knobs stay as they are. Consider resetting the book — settings changes mid-experiment fork the data.`)) return;
+              if (!window.confirm(`Terapkan "${p.label}"?\n\n${p.tagline}\n\nMengatur: ${changes}\nGauntlet: ${th}\n\nPengaturan lain tidak berubah. Pertimbangkan reset book — perubahan di tengah eksperimen memecah data.`)) return;
               setConfig({ ...config, ...p.opportunity, strategyPreset: p.name });
               if (crawler?.config) saveCrawler.mutate({ ...crawler.config, thresholds: { ...crawler.config.thresholds, ...p.thresholds } });
             }}
           >
-            <span className="font-bold block">{p.name}</span>
+            <span className="font-bold block">{p.label}</span>
             <span className="text-xs text-dim block max-w-52">{p.tagline}</span>
           </button>
         ))}

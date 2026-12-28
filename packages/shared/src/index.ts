@@ -738,7 +738,8 @@ export interface ShadowGuardStat {
 
 export interface StrategyPreset {
   id: string;
-  name: string;
+  name: string; // stored key in OpportunityConfig.strategyPreset: do not translate, old configs match on it
+  label: string; // what the deck shows
   tagline: string;
   opportunity: Partial<OpportunityConfig>;
   thresholds: Partial<TokenCheckThresholds>;
@@ -774,21 +775,24 @@ export const STRATEGY_PRESETS: StrategyPreset[] = [
   {
     id: 'swing-copy',
     name: 'Swing Copy',
-    tagline: 'follow patient whales into proven pools — the copyability sweet spot',
+    label: 'Ikut Whale Sabar',
+    tagline: 'ikut whale yang sabar masuk pool yang sudah terbukti — titik manis copyability',
     opportunity: { minBuySol: 5, minMedianHoldMinutes: 60, exitMode: 'mirror', sizingMode: 'whale-frac', tradeSignals: 'copy', consensusOwners: 0, allowWarn: false, maxPairAgeMinutes: -1, maxHoldHours: 336 },
     thresholds: { minLiquidityUsd: 100_000, minMarketCapUsd: 200_000, minTokenAgeMinutes: 60 },
   },
   {
     id: 'launch-surf',
     name: 'Launch Surf',
-    tagline: 'young thin pools, skip anything over an hour old, trail the winners — high variance by design',
+    label: 'Launch Surf',
+    tagline: 'pool muda dan tipis, lewati yang lebih dari satu jam, trailing untuk pemenang — varians tinggi by design',
     opportunity: { minBuySol: 5, minMedianHoldMinutes: 15, exitMode: 'mirror-trail', sizingMode: 'whale-frac', tradeSignals: 'all', consensusOwners: 2, allowWarn: false, maxPairAgeMinutes: 60, maxHoldHours: 168 },
     thresholds: { minLiquidityUsd: 25_000, minMarketCapUsd: 50_000, minTokenAgeMinutes: 20 },
   },
   {
     id: 'measured-mirror',
     name: 'Measured Mirror',
-    tagline: 'the only exit settings that survived a sample tripling — their exit, capped by a tight trail',
+    label: 'Cermin Terukur',
+    tagline: 'satu-satunya setelan exit yang bertahan saat sampel backtest dinaikkan tiga kali — exit whale, dibatasi trailing ketat',
     /**
      * Not a guess and not a grid winner: every value here held its ranking when
      * the backtest sample grew from 51 to 170 mirror paths and 249 to 445 rule
@@ -832,7 +836,8 @@ export const STRATEGY_PRESETS: StrategyPreset[] = [
   {
     id: 'gauntlet-only',
     name: 'Gauntlet Only',
-    tagline: 'no signal filters at all — if the token survives the gauntlet, we copy the buy',
+    label: 'Hanya Gauntlet',
+    tagline: 'tanpa filter sinyal — kalau token lolos pengecekan, buy whale kita copy',
     // Deliberately empty of entry gates: every conviction/breadth/age/cadence
     // filter is off, so the gauntlet is the ONLY thing standing between a whale
     // buy and a position. The control arm for every other preset — if a filter
@@ -865,7 +870,8 @@ export const STRATEGY_PRESETS: StrategyPreset[] = [
   {
     id: 'consensus-chorus',
     name: 'Consensus Chorus',
-    tagline: 'enter only when distinct owners agree — breadth over any single wallet',
+    label: 'Konsensus',
+    tagline: 'masuk hanya saat beberapa owner berbeda sepakat — keluasan di atas satu wallet',
     opportunity: { minBuySol: 5, minMedianHoldMinutes: 15, exitMode: 'mirror-trail', sizingMode: 'whale-frac', tradeSignals: 'consensus', consensusOwners: 2, allowWarn: false, maxPairAgeMinutes: -1, maxHoldHours: 168 },
     thresholds: { minLiquidityUsd: 25_000, minMarketCapUsd: 50_000, minTokenAgeMinutes: 20 },
   },
