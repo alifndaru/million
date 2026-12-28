@@ -255,6 +255,7 @@ export class HeliusService {
       largestPct: (amounts[0] / total) * 100,
       largestOwner: owners.get(real[0].address) ?? null,
       excludedVaults: excludeAccounts.size + (largest.value.length - real.length - [...excludeAccounts].filter((a) => largest.value?.some((v) => v.address === a)).length),
+      totalSupply: total,
     };
   }
 
@@ -357,6 +358,7 @@ export interface TopHolders {
   largestPct: number;
   largestOwner: string | null; // wallet behind the biggest non-vault account — dev-bag detection
   excludedVaults: number;
+  totalSupply: number; // whole tokens, from the same getTokenSupply call; lets callers compute % without another request
 }
 
 export interface TokenMeta {

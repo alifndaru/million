@@ -6,7 +6,12 @@ import { RugcheckService } from './rugcheck.service';
 import { JupiterService } from '../analysis/jupiter.service';
 import { PrismaService } from '../prisma.service';
 
+import { analyzeLaunch, isBundled, type BundleResult, type LaunchBuy } from './bundle';
+
 const TOKEN_PROGRAM = 'TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA';
+// shown in the report but excluded from the verdict; see the verdict block
+const INFORMATIONAL_CHECK_IDS = new Set(['launch-bundle']);
+const LAUNCH_INDEX_CALLS = 10;
 const TOKEN_2022_PROGRAM = 'TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb';
 
 const fmtUsd = (n: number) => `$${Math.round(n).toLocaleString('en-US')}`;
@@ -318,7 +323,22 @@ export class TokenCheckService {
       );
     }
 
-    const statuses = checks.map((c) => c.status);
+    // informational checks are shown but never move the verdict: bundling is a
+    // heuristic still being measured, so it must not start blocking trades
+    const launch = await this.launchBundle(mint, holders?.totalSupply ?? null).catch(() => null);
+    if (launch) {
+      push(
+        'launch-bundle', 'Launch bundle',
+        // shown as a warning when it fires, but excluded from the verdict (see INFORMATIONAL_CHECK_IDS)
+        isBundled(launch) ? 'warn' : 'pass',
+        launch.bundleWallets ? `${launch.bundleWallets} wallet` : 'none',
+        isBundled(launch)
+          ? `${launch.bundleWallets} wallets bought within ${10}s of the first trade${launch.bundleSupplyPct !== null ? ` (${launch.bundleSupplyPct}% of supply)` : ''}. Possible team seeding. Heuristic, not proof.`
+          : `No cluster of early buyers. Inspected ${launch.inspected} early buys.`,
+      );
+    }
+
+    const statuses = checks.filter((c) => !INFORMATIONAL_CHECK_IDS.has(c.id)).map((c) => c.status);
     const verdict: CheckStatus = statuses.includes('fail')
       ? 'fail'
       : statuses.includes('warn')
@@ -342,6 +362,29 @@ export class TokenCheckService {
       verdict,
       fetchedAt: new Date().toISOString(),
     };
+  }
+
+  /**
+   * Buyers in the first seconds of the token's life. Reads the oldest page of txs
+   * only (one enhanced call plus an index walk capped at LAUNCH_INDEX_CALLS), so a
+   * gauntlet run cannot spend more than that. Null when history is unreadable.
+   */
+  private async launchBundle(mint: string, supply: number | null): Promise<BundleResult | null> {
+    const ordered = await this.helius.signatureIndex(mint, 0, LAUNCH_INDEX_CALLS);
+    if (!ordered.length) return null;
+    // oldest 100 signatures: the page just older than the cursor at len - 101
+    const cursorIdx = ordered.length - 101;
+    const txs = cursorIdx >= 0
+      ? await this.helius.fetchPageBefore(mint, ordered[cursorIdx].sig)
+      : (await this.helius.fetchHistory(mint, 1)).txs;
+    const buys: LaunchBuy[] = [];
+    for (const tx of txs) {
+      for (const t of tx.tokenTransfers ?? []) {
+        if (t.mint !== mint || !t.toUserAccount || !t.tokenAmount) continue;
+        buys.push({ wallet: t.toUserAccount, timestamp: tx.timestamp, tokenAmount: t.tokenAmount });
+      }
+    }
+    return analyzeLaunch(buys, supply);
   }
 
   /** The deployer's biggest recent SOL funder, and whether that funder looks like
