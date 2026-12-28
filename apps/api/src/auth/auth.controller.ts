@@ -1,64 +1,50 @@
-import { Body, Controller, Get, Post, Res } from '@nestjs/common';
+import { Body, Controller, Get, Post, Req, Res } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import type { Response } from 'express';
-import { createHash, timingSafeEqual } from 'crypto';
+import type { Request, Response } from 'express';
+import { SessionStore } from './sessions';
+import { verifyPassword } from './password';
+import { AUTH_COOKIE, AuthState } from './auth.state';
 
 @Controller('auth')
 export class AuthController {
-  private readonly passwordHash: string | null;
+  constructor(
+    private readonly config: ConfigService,
+    private readonly state: AuthState,
+  ) {}
 
-  constructor(private config: ConfigService) {
-    const password = this.config.get<string>('APP_PASSWORD');
-    this.passwordHash = password ? this.hash(password) : null;
-  }
-
-  private hash(value: string): string {
-    return createHash('sha256').update(value).digest('hex');
-  }
-
-  private verify(input: string): boolean {
-    if (!this.passwordHash) return true;
-    const inputHash = this.hash(input);
-    try {
-      return timingSafeEqual(Buffer.from(inputHash), Buffer.from(this.passwordHash));
-    } catch {
-      return false;
-    }
-  }
-
-  /** Check if auth is enabled */
+  /** Tells the web app whether to show the login page. */
   @Get('check')
   check() {
-    return { authEnabled: this.passwordHash !== null };
+    return { authEnabled: this.state.enabled };
   }
 
-  /** Login with password */
   @Post('login')
-  login(@Body() body: { password?: string }, @Res() res: Response) {
-    const { password } = body;
-    if (!password) {
-      return res.status(400).json({ ok: false, message: 'Password required' });
+  login(@Body() body: { password?: string }, @Req() req: Request, @Res() res: Response) {
+    const ip = req.ip ?? 'unknown';
+    if (!this.state.enabled) return res.json({ ok: true });
+    if (this.state.sessions.locked(ip)) {
+      return res.status(429).json({ ok: false, message: 'Terlalu banyak percobaan. Coba lagi 15 menit.' });
     }
-
-    if (!this.verify(password)) {
-      return res.status(401).json({ ok: false, message: 'Invalid password' });
+    if (!body?.password || !verifyPassword(body.password, this.state.hash!)) {
+      this.state.sessions.recordFail(ip);
+      return res.status(401).json({ ok: false, message: 'Password salah' });
     }
-
-    // Set cookie (7 days)
-    res.cookie('million_auth', password, {
+    this.state.sessions.clearFails(ip);
+    const token = this.state.sessions.create();
+    res.cookie(AUTH_COOKIE, token, {
       httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
       sameSite: 'strict',
+      secure: this.config.get('COOKIE_SECURE') === '1',
       maxAge: 7 * 24 * 60 * 60 * 1000,
     });
-
     return res.json({ ok: true });
   }
 
-  /** Logout */
   @Post('logout')
-  logout(@Res() res: Response) {
-    res.clearCookie('million_auth');
+  logout(@Req() req: Request, @Res() res: Response) {
+    const token = req.cookies?.[AUTH_COOKIE];
+    if (token) this.state.sessions.revoke(token);
+    res.clearCookie(AUTH_COOKIE);
     return res.json({ ok: true });
   }
 }

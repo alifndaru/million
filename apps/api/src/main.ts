@@ -6,7 +6,7 @@ import express from 'express';
 import cookieParser from 'cookie-parser';
 import { AppModule } from './app.module';
 import { AuthMiddleware } from './auth/auth.middleware';
-import { ConfigService } from '@nestjs/config';
+import { AuthState } from './auth/auth.state';
 
 // The tunnel exists to deliver ONE thing: Helius webhooks. Tunnel traffic gets
 // exactly that path and nothing else — the app itself stays local-only, because
@@ -23,15 +23,12 @@ const viaTunnel = (req: Request) =>
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
   app.setGlobalPrefix('api');
-  app.enableCors({ origin: true, credentials: true });
+  // Dashboard and API share one origin in production; CORS stays local-only.
+  app.enableCors({ origin: false });
 
-  // Cookie parser for auth
   app.use(cookieParser());
-
-  // Auth middleware
-  const configService = app.get(ConfigService);
-  const authMiddleware = new AuthMiddleware(configService);
-  app.use(authMiddleware.use.bind(authMiddleware));
+  const auth = new AuthMiddleware(app.get(AuthState));
+  app.use(auth.use.bind(auth));
 
   if (process.env.TUNNEL_GUARD === '1') {
     app.use((req: Request, res: Response, next: NextFunction) => {

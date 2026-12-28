@@ -277,6 +277,18 @@ export class DiscoveryService {
     const inRoster = new Set(known.map((w) => w.address));
     const times = txs.map((t) => t.timestamp).filter(Boolean);
 
+    // Persist so "early on many tokens" survives restarts. Upsert keeps one row per buyer.
+    const scannedAt = new Date();
+    await this.prisma.$transaction(
+      ranked.map(([address, e], i) =>
+        this.prisma.earlyBuyer.upsert({
+          where: { mint_wallet: { mint, wallet: address } },
+          create: { mint, wallet: address, firstBuyAt: new Date(e.firstTs * 1000), boughtSol: e.boughtSol, buyTxs: e.buyTxs, rank: i + 1, reachedLaunch, scannedAt },
+          update: { firstBuyAt: new Date(e.firstTs * 1000), boughtSol: e.boughtSol, buyTxs: e.buyTxs, rank: i + 1, reachedLaunch, scannedAt },
+        }),
+      ),
+    );
+
     return {
       mint,
       minSol,

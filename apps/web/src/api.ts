@@ -3,17 +3,9 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { BacktestResult, BacktestTuneResult, HoldBand, ConvictionCohortRow, CopyabilityJobStatus, RosterFlows, CopyabilityWalletRow, FamousTokens, ShadowGuardStat, TradingHalt, WalletImport, WalletRecord } from '@million/shared';
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  // Include auth header if stored
-  const authToken = localStorage.getItem('million_auth');
-  const headers: Record<string, string> = {
-    'Content-Type': 'application/json',
-    ...(authToken ? { 'X-Auth-Token': authToken } : {}),
-    ...(init?.headers as Record<string, string> || {}),
-  };
-
   const res = await fetch(`/api${path}`, {
+    headers: { 'Content-Type': 'application/json' },
     ...init,
-    headers,
     credentials: 'include',
   });
   if (!res.ok) {

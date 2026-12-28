@@ -252,6 +252,25 @@ model BacktestRun {
   payload String // JSON BacktestResult
 }
 
+/// Earliest buyers of a token, from walking its signature index back to launch.
+/// One row per (mint, buyer): a rescan updates the row instead of duplicating it,
+/// so "who was early on many tokens" is a GROUP BY on wallet.
+model EarlyBuyer {
+  id        Int      @id @default(autoincrement())
+  mint      String
+  wallet    String
+  firstBuyAt DateTime
+  boughtSol Float
+  buyTxs    Int
+  rank      Int
+  reachedLaunch Boolean @default(false) // false = walk was capped, so this is not the true first block
+  scannedAt DateTime @default(now())
+
+  @@unique([mint, wallet])
+  @@index([wallet])
+  @@index([mint, rank])
+}
+
 /// Why a token event did or did not become a trade. One row per decision,
 /// persisted, so "why didn't it buy X?" still has an answer after a restart —
 /// including the quiet, high-volume exits (buy too small, tokens passed straight

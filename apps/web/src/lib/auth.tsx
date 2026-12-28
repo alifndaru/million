@@ -1,37 +1,38 @@
-import { createContext, useContext, useState, useEffect, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 
 interface AuthContextType {
   isAuthenticated: boolean;
-  authEnabled: boolean | null; // null = loading
+  authEnabled: boolean | null; // null = still checking
   login: (password: string) => Promise<{ ok: boolean; message?: string }>;
   logout: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | null>(null);
 
+/**
+ * The password is sent once to /api/auth/login and never stored in the browser.
+ * The session lives in an httpOnly cookie that JavaScript cannot read.
+ */
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [authEnabled, setAuthEnabled] = useState<boolean | null>(null);
 
-  // Check if auth is enabled on mount
   useEffect(() => {
-    checkAuth();
+    void check();
   }, []);
 
-  async function checkAuth() {
+  async function check() {
     try {
       const res = await fetch('/api/auth/check');
       const data = await res.json();
       setAuthEnabled(data.authEnabled);
-
       if (!data.authEnabled) {
-        setIsAuthenticated(true); // No auth = always authenticated
+        setIsAuthenticated(true);
         return;
       }
-
-      // Try to access a protected route to see if we have valid session
-      const healthRes = await fetch('/api/wallets', { credentials: 'include' });
-      setIsAuthenticated(healthRes.ok);
+      // a valid session cookie answers 200 on any protected route
+      const probe = await fetch('/api/wallets', { credentials: 'include' });
+      setIsAuthenticated(probe.ok);
     } catch {
       setAuthEnabled(false);
       setIsAuthenticated(true);
@@ -47,29 +48,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         body: JSON.stringify({ password }),
       });
       const data = await res.json();
-      if (data.ok) {
-        setIsAuthenticated(true);
-        // Store password in localStorage for API calls that need header auth
-        localStorage.setItem('million_auth', password);
-      }
+      if (data.ok) setIsAuthenticated(true);
       return data;
-    } catch (err) {
-      return { ok: false, message: 'Connection failed' };
+    } catch {
+      return { ok: false, message: 'Koneksi gagal' };
     }
   }
 
   async function logout() {
-    try {
-      await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' });
-    } catch {}
-    localStorage.removeItem('million_auth');
+    await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' }).catch(() => undefined);
     setIsAuthenticated(false);
   }
 
   return (
-    <AuthContext.Provider value={{ isAuthenticated, authEnabled, login, logout }}>
-      {children}
-    </AuthContext.Provider>
+    <AuthContext.Provider value={{ isAuthenticated, authEnabled, login, logout }}>{children}</AuthContext.Provider>
   );
 }
 
