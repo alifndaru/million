@@ -168,6 +168,28 @@ export interface EarlyReport {
   fetchedAt: string;
 }
 
+export interface EarlyRankingRow {
+  address: string;
+  label: string | null;
+  earlyTokens: number;
+  bestRank: number;
+  earlyScore: number;
+  avgSolPerEarlyBuy: number;
+  combinedScore: number;
+  observedWinRate: number | null;
+  observedTrades: number;
+  flags: string[];
+}
+
+export function useEarlyRanking(minTokens: number) {
+  return useQuery({
+    queryKey: ['discovery-early-ranking', minTokens],
+    queryFn: () => request<EarlyRankingRow[]>(`/discovery/early-ranking?minTokens=${minTokens}&limit=50`),
+    staleTime: 60_000,
+    retry: 0,
+  });
+}
+
 export function useEarlyBuyers(mint: string | null, minSol: number, pages: number) {
   return useQuery({
     queryKey: ['discovery-early', mint, minSol, pages],

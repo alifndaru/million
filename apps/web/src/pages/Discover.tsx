@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { getRouteApi, Link } from '@tanstack/react-router';
-import { useDiscovery, useEarlyBuyers, useImportWallets, type DiscoveryParams } from '../api';
+import { useDiscovery, useEarlyBuyers, useEarlyRanking, useImportWallets, type DiscoveryParams } from '../api';
 import { Addr } from '../components/Addr';
 import { EyeIcon } from '../components/icons';
 import { FlagChip } from '../components/FlagChip';
@@ -10,6 +10,7 @@ import { SortHeader } from '../components/SortHeader';
 import { whaleScore as sharedWhaleScore, type WhaleCandidate } from '@million/shared';
 import { usePagination } from '../lib/usePagination';
 import { Pagination } from '../components/Pagination';
+import { Info } from '../components/Info';
 
 /** The whale-finding insight: size buys are mostly bots — quality of the buyer is the signal.
  * Bots are hard-penalized; otherwise win rate carries most weight, realized PnL the rest. */
@@ -71,6 +72,8 @@ export function Discover() {
   const [earlyMinSol, setEarlyMinSol] = useState(1);
   const [earlyPages, setEarlyPages] = useState(3);
   const early = useEarlyBuyers(earlyMint, earlyMinSol, earlyPages);
+  const [rankingMinTokens, setRankingMinTokens] = useState(2);
+  const ranking = useEarlyRanking(rankingMinTokens);
   const [showInfra, setShowInfra] = useState(false);
   const isFlagged = (c: WhaleCandidate) => (c.flags ?? []).some((f) => f === 'BOT_INFRA' || f === 'HIGH_WINRATE_SUS');
   const visible = (report?.candidates ?? []).filter((c) => showInfra || !isFlagged(c));
@@ -343,11 +346,65 @@ export function Discover() {
           </div>
           <p className="text-xs text-dim">
             <Link to="/tokens/$mint" params={{ mint: report.mint }} className="text-neon hover:underline">token detail →</Link>{' '}
-            · {report.scannedTxs} token txs scanned{report.truncated ? ' (truncated — most recent only)' : ''} · stats are the
-            usual heuristic (last 100 txs per wallet, top {15} unknowns) · "clean" = analyzed, not infra, not farmed.
+            · {report.scannedTxs} tx token dipindai{report.truncated ? ' (terpotong — hanya yang terbaru)' : ''} · statistik
+            heuristik (100 tx terakhir per wallet, 15 teratas yang belum dikenal) · "bersih" = sudah dianalisis, bukan infra, bukan bot.
           </p>
         </>
       )}
+
+      <div className="panel">
+        <div className="px-4 pt-4 pb-2 flex items-center justify-between gap-4 flex-wrap">
+          <span className="eyebrow">
+            Wallet early & besar
+            <Info text="Wallet yang sering masuk token paling awal, diurutkan dengan skor gabungan: seberapa awal dikali log(1 + rata-rata SOL). Skor ini asumsi, belum terbukti. Bandingkan dengan win rate dan hasil token sebelum dipakai." />
+          </span>
+          <label className="flex items-center gap-2 text-xs text-dim">
+            minimal token yang sama
+            <input type="number" min={1} max={20} value={rankingMinTokens} onChange={(e) => setRankingMinTokens(Math.max(1, Number(e.target.value)))} className="w-16 text-right" />
+          </label>
+        </div>
+        {ranking.error && <p className="px-4 pb-4 text-xs text-loss">{ranking.error.message}</p>}
+        {ranking.isLoading ? (
+          <p className="px-4 pb-4 text-sm text-dim">Memuat…</p>
+        ) : !ranking.data?.length ? (
+          <p className="px-4 pb-4 text-sm text-dim">
+            Belum ada wallet yang masuk lebih dari satu token paling awal. Jalankan "Cari pembeli paling awal" di atas untuk beberapa token dulu.
+          </p>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm font-mono">
+              <thead>
+                <tr className="text-left text-dim text-xs">
+                  <th className="px-4 py-2 font-normal">Wallet</th>
+                  <th className="px-4 py-2 font-normal text-right">Skor</th>
+                  <th className="px-4 py-2 font-normal text-right">Token awal</th>
+                  <th className="px-4 py-2 font-normal text-right">Masuk terbaik</th>
+                  <th className="px-4 py-2 font-normal text-right">Rata-rata SOL</th>
+                  <th className="px-4 py-2 font-normal text-right">Win rate</th>
+                  <th className="px-4 py-2 font-normal">Tag</th>
+                  <th className="px-4 py-2 font-normal"></th>
+                </tr>
+              </thead>
+              <tbody>
+                {ranking.data.map((r) => (
+                  <tr key={r.address} className="border-t border-line hover:bg-deck2">
+                    <td className="px-4 py-2"><Addr address={r.address} /></td>
+                    <td className="px-4 py-2 text-right font-bold text-bright" title={`earlyScore ${r.earlyScore}`}>{r.combinedScore}</td>
+                    <td className="px-4 py-2 text-right text-dim">{r.earlyTokens}</td>
+                    <td className="px-4 py-2 text-right text-dim">#{r.bestRank}</td>
+                    <td className="px-4 py-2 text-right text-bright">{r.avgSolPerEarlyBuy.toLocaleString('en-US')} ◎</td>
+                    <td className="px-4 py-2 text-right">{r.observedWinRate === null ? <span className="text-dim">belum diukur</span> : fmtPct(r.observedWinRate)}</td>
+                    <td className="px-4 py-2"><span className="flex gap-1 flex-wrap">{r.flags.map((f) => <FlagChip key={f} flag={f as import('@million/shared').WalletFlag} />)}</span></td>
+                    <td className="px-4 py-2 text-right whitespace-nowrap">
+                      <Link to="/wallets/$address" params={{ address: r.address }} className="text-xs text-dim hover:text-neon">detail →</Link>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
     </div>
   );
 }
