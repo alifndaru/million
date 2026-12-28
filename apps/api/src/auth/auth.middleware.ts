@@ -11,6 +11,8 @@ export class AuthMiddleware implements NestMiddleware {
 
   use(req: Request, res: Response, next: NextFunction) {
     if (!this.state.enabled) return next();
+    // only the API is protected: the web app shell and its assets must load so the login form can render
+    if (!req.path.startsWith('/api')) return next();
     if (PUBLIC_PATHS.has(req.path)) return next();
 
     const token = req.cookies?.[AUTH_COOKIE];
