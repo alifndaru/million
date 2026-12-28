@@ -13,11 +13,17 @@ import { WalletsService } from '../wallets/wallets.service';
 import { PrismaService } from '../prisma.service';
 import { CrawlerController } from './crawler.controller';
 import { CrawlerService } from './crawler.service';
+import { MoversService } from '../analysis/movers.service';
+import { TokensService } from '../tokens/tokens.service';
+import { EventsBusModule } from '../common/events.bus';
 
 @Module({
+  imports: [EventsBusModule],
   controllers: [CrawlerController],
   providers: [
     CrawlerService,
+    MoversService,
+    TokensService,
     GemsService,
     DiscoveryService,
     WalletsService,

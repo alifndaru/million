@@ -16,6 +16,8 @@ import { DiscoveryService } from '../discovery/discovery.service';
 import { WalletsService } from '../wallets/wallets.service';
 import { TokenCheckService } from '../screener/token-check.service';
 import { OwnersService } from '../analysis/owners.service';
+import { MoversService } from '../analysis/movers.service';
+import { TokensService } from '../tokens/tokens.service';
 
 const KEEP_RUNS = 20;
 const COLD_START_TOKENS_PER_ITERATION = 10;
@@ -43,6 +45,8 @@ export class CrawlerService implements OnModuleInit, OnModuleDestroy {
     private readonly env: ConfigService,
     private readonly owners: OwnersService,
     private readonly tokenCheck: TokenCheckService,
+    private readonly movers: MoversService,
+    private readonly tokens: TokensService,
   ) {}
 
   async onModuleInit() {
@@ -158,6 +162,17 @@ export class CrawlerService implements OnModuleInit, OnModuleDestroy {
 
     try {
       say(`iteration start · budget ${credits} credits · sources: ${[config.sources.wallets && 'wallets', config.sources.tokens && 'tokens'].filter(Boolean).join('+')}`);
+
+      // ── trending source: import the day's pumped tokens; the cold-start stage below mines them ──
+      if (config.sources.trending && config.trendingPerIteration > 0) {
+        const movers = await this.movers.find(config.trendingMinPumpPct, config.trendingPerIteration * 3).catch((e) => {
+          say(`trending lookup failed: ${e.message}`);
+          return [];
+        });
+        const fresh = movers.filter((m) => !m.alreadyTracked).slice(0, config.trendingPerIteration);
+        if (fresh.length) await this.tokens.import(fresh.map((m) => m.mint), 'trending-auto');
+        say(`trending: ${fresh.length} new pumped token(s) imported (≥ +${config.trendingMinPumpPct}% 24h)`);
+      }
 
       // ── wallet source: keep consensus fresh by re-analyzing the stalest wallets ──
       if (config.sources.wallets && config.maxWalletsReanalyzed > 0) {

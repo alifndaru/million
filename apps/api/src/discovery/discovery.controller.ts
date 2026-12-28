@@ -12,6 +12,11 @@ const QuerySchema = z.object({
   buckets: z.coerce.number().int().min(6).max(96).default(24),
 });
 
+const EarlyRankingQuerySchema = z.object({
+  minTokens: z.coerce.number().int().min(1).max(100).default(2),
+  limit: z.coerce.number().int().min(1).max(200).default(50),
+});
+
 const EarlyQuerySchema = z.object({
   minSol: z.coerce.number().nonnegative().default(1),
   pages: z.coerce.number().int().min(1).max(20).default(3),
@@ -21,6 +26,11 @@ const EarlyQuerySchema = z.object({
 @Controller('discovery')
 export class DiscoveryController {
   constructor(private readonly discovery: DiscoveryService) {}
+
+  @Get('early-ranking')
+  earlyRanking(@Query(new ZodPipe(EarlyRankingQuerySchema)) query: { minTokens: number; limit: number }) {
+    return this.discovery.earlyRanking(query.minTokens, query.limit);
+  }
 
   @Get('token/:mint/early')
   early(

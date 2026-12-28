@@ -30,6 +30,18 @@ const INFRA_ADDRESSES = new Set<string>([
 const DEFAULT_DEEP_BUCKETS = 24; // time checkpoints sampled across the token's life
 const EARLY_MAX_CANDIDATES = 50;
 
+export interface EarlyRankingRow {
+  address: string;
+  label: string | null;
+  earlyTokens: number;
+  bestRank: number;
+  earlyScore: number;
+  avgSolPerEarlyBuy: number;
+  observedWinRate: number | null;
+  observedTrades: number;
+  flags: string[];
+}
+
 export interface EarlyCandidate {
   rank: number;
   address: string;
@@ -307,6 +319,52 @@ export class DiscoveryService {
       })),
       fetchedAt: new Date().toISOString(),
     };
+  }
+
+  /**
+   * Wallets that keep showing up as early buyers. `earlyScore` rewards being early
+   * (rank 1 counts more than rank 50), being early on more tokens, and buying big.
+   * Win rate is shown alongside, not folded in: a wallet can be early and still lose.
+   */
+  async earlyRanking(minTokens: number, limit: number): Promise<EarlyRankingRow[]> {
+    const rows = await this.prisma.earlyBuyer.findMany({ select: { wallet: true, mint: true, rank: true, boughtSol: true } });
+    const byWallet = new Map<string, { tokens: Set<string>; earlyScore: number; solSum: number; bestRank: number }>();
+    for (const r of rows) {
+      const e = byWallet.get(r.wallet) ?? { tokens: new Set<string>(), earlyScore: 0, solSum: 0, bestRank: Number.MAX_SAFE_INTEGER };
+      e.tokens.add(r.mint);
+      // 1 / rank: first buyer scores 1.0, 10th scores 0.1. Capped by the scan itself, so it is comparable across tokens.
+      e.earlyScore += 1 / Math.max(1, r.rank);
+      e.solSum += r.boughtSol;
+      e.bestRank = Math.min(e.bestRank, r.rank);
+      byWallet.set(r.wallet, e);
+    }
+
+    const candidates = [...byWallet.entries()].filter(([, e]) => e.tokens.size >= minTokens);
+    const wallets = await this.prisma.wallet.findMany({
+      where: { address: { in: candidates.map(([a]) => a) }, purgedAt: null },
+      select: { address: true, label: true, metrics: true, observedWins: true, observedTrades: true },
+    });
+    const info = new Map(wallets.map((w) => [w.address, w]));
+
+    return candidates
+      .filter(([address]) => info.has(address)) // purged or never-imported wallets stay out
+      .map(([address, e]) => {
+        const w = info.get(address)!;
+        const m = w.metrics ? (JSON.parse(w.metrics) as { flags?: string[] }) : null;
+        return {
+          address,
+          label: w.label,
+          earlyTokens: e.tokens.size,
+          bestRank: e.bestRank,
+          earlyScore: Math.round(e.earlyScore * 100) / 100,
+          avgSolPerEarlyBuy: Math.round((e.solSum / e.tokens.size) * 100) / 100,
+          observedWinRate: w.observedTrades ? Math.round((w.observedWins / w.observedTrades) * 100) / 100 : null,
+          observedTrades: w.observedTrades,
+          flags: m?.flags ?? [],
+        };
+      })
+      .sort((a, b) => b.earlyScore - a.earlyScore)
+      .slice(0, limit);
   }
 
   /** Per tx: accounts that received the mint -> how much of their own quote they paid. */

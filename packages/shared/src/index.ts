@@ -401,9 +401,15 @@ export interface TokenDetailData {
 export const CrawlerConfigSchema = z.object({
   enabled: z.boolean().default(false),
   sources: z
-    .object({ wallets: z.boolean().default(true), tokens: z.boolean().default(true) })
-    .refine((s) => s.wallets || s.tokens, 'at least one source must be enabled')
-    .default({ wallets: true, tokens: true }),
+    .object({
+      wallets: z.boolean().default(true),
+      tokens: z.boolean().default(true),
+      trending: z.boolean().default(false), // import pumped Solana tokens from GeckoTerminal/DexScreener; off until you want new mints
+    })
+    .refine((s) => s.wallets || s.tokens || s.trending, 'at least one source must be enabled')
+    .default({ wallets: true, tokens: true, trending: false }),
+  trendingMinPumpPct: z.coerce.number().min(0).max(10_000).default(50), // +% over 24h, DexScreener priceChange.h24
+  trendingPerIteration: z.coerce.number().int().min(0).max(50).default(5), // tokens imported per iteration, the rest wait
   intervalMinutes: z.coerce.number().min(5).max(1440).default(30),
   creditsPerIteration: z.coerce.number().min(10).max(50_000).default(8_000), // REAL Helius credits — enhanced calls bill 10 each
   maxTokensChecked: z.coerce.number().min(1).max(200).default(80),
