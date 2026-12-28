@@ -357,6 +357,12 @@ export interface GemToken {
   failures: string[]; // labels of failed checks
   warnings: string[]; // labels of warned checks
   safetyFail: boolean; // failed a SAFETY check (authorities, rug risks) — size failsafes don't count
+  launchBundled: boolean; // launch-bundle check fired: 3+ wallets bought within seconds of the first trade
+}
+
+/** Whether a token report says its launch was bundled. Single source for gems and crawler. */
+export function isLaunchBundled(report: { checks: { id: string; status: string }[] } | null): boolean {
+  return report ? report.checks.some((c) => c.id === 'launch-bundle' && c.status === 'warn') : false;
 }
 
 export interface GemsRunData {

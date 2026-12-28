@@ -1,5 +1,5 @@
 import { ConflictException, Injectable } from '@nestjs/common';
-import type { CheckStatus, GemsRunData, GemToken, TokenCheckThresholds } from '@million/shared';
+import { isLaunchBundled, type CheckStatus, type GemsRunData, type GemToken, type TokenCheckThresholds } from '@million/shared';
 import { ConsensusService } from '../analysis/consensus.service';
 import { TokenCheckService } from '../screener/token-check.service';
 import { PrismaService } from '../prisma.service';
@@ -66,6 +66,8 @@ export class GemsService {
         failures: report?.checks.filter((c) => c.status === 'fail').map((c) => c.label) ?? [],
         warnings: report?.checks.filter((c) => c.status === 'warn').map((c) => c.label) ?? [],
         safetyFail: report ? report.checks.some((c) => SAFETY_CHECK_IDS.has(c.id) && c.status === 'fail') : true,
+        // read from the check row, so the label and the verdict cannot disagree
+        launchBundled: isLaunchBundled(report),
       });
     }
 

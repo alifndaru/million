@@ -8,11 +8,12 @@ const WINDOW_1H = 60 * 60_000;
 const WINDOW_6H = 6 * 60 * 60_000;
 const WINDOW_24H = 24 * 60 * 60_000;
 const SWEEP_BATCH = 100;
+const MIN_GROUP_SAMPLE = 30;
 
 export interface OutcomeSummary {
   resolved: number;
   note: string;
-  groups: { verdict: string; tokens: number; hit2xWithin24h: number; hit2xRate: number; deadRate: number; medianReturn24hPct: number | null }[];
+  groups: { verdict: string; launchBundled: boolean; tokens: number; smallSample: boolean; hit2xWithin24h: number; hit2xRate: number; deadRate: number; medianReturn24hPct: number | null }[];
 }
 
 function median(xs: number[]): number | null {
@@ -72,6 +73,7 @@ export class OutcomeService implements OnModuleInit, OnModuleDestroy {
             mint: g.mint,
             symbol: g.symbol,
             verdict: g.verdict,
+            launchBundled: g.launchBundled,
             priceAtDetectUsd: prices.get(g.mint) ?? null,
             liquidityAtDetectUsd: g.liquidityUsd,
             marketCapAtDetectUsd: g.marketCapUsd,
@@ -91,21 +93,27 @@ export class OutcomeService implements OnModuleInit, OnModuleDestroy {
   async summary(): Promise<OutcomeSummary> {
     const rows = await this.prisma.tokenOutcome.findMany({
       where: { resolvedAt: { not: null }, priceAtDetectUsd: { gt: 0 } },
-      select: { verdict: true, priceAtDetectUsd: true, maxPrice1hUsd: true, maxPrice6hUsd: true, maxPrice24hUsd: true, price24hUsd: true, dead: true },
+      select: { verdict: true, launchBundled: true, priceAtDetectUsd: true, maxPrice1hUsd: true, maxPrice6hUsd: true, maxPrice24hUsd: true, price24hUsd: true, dead: true },
     });
-    const byVerdict = new Map<string, typeof rows>();
+    // group by verdict AND launch bundling, so bundled vs clean is read within the same verdict
+    const byGroup = new Map<string, typeof rows>();
     for (const r of rows) {
-      const list = byVerdict.get(r.verdict) ?? [];
+      const key = `${r.verdict}|${r.launchBundled ? 'bundled' : 'clean'}`;
+      const list = byGroup.get(key) ?? [];
       list.push(r);
-      byVerdict.set(r.verdict, list);
+      byGroup.set(key, list);
     }
-    const groups = [...byVerdict.entries()].map(([verdict, list]) => {
+    const groups = [...byGroup.entries()].map(([key, list]) => {
+      const [verdict, bundling] = key.split('|');
       const base = (r: (typeof rows)[number]) => r.priceAtDetectUsd ?? 0;
       const hit2x = (r: (typeof rows)[number]) => (r.maxPrice24hUsd ?? 0) >= 2 * base(r);
       const dead = list.filter((r) => r.dead).length;
       return {
         verdict,
+        launchBundled: bundling === 'bundled',
         tokens: list.length,
+        // under 30 rows a single token moves the rate by several points; say so instead of implying a trend
+        smallSample: list.length < MIN_GROUP_SAMPLE,
         hit2xWithin24h: list.filter(hit2x).length,
         hit2xRate: Math.round((list.filter(hit2x).length / list.length) * 1000) / 10,
         deadRate: Math.round((dead / list.length) * 1000) / 10,
@@ -115,7 +123,7 @@ export class OutcomeService implements OnModuleInit, OnModuleDestroy {
     return {
       resolved: rows.length,
       note: 'Max = highest sampled price, so hit rates are lower bounds. Compare verdicts, not absolute rates.',
-      groups: groups.sort((a, b) => a.verdict.localeCompare(b.verdict)),
+      groups: groups.sort((a, b) => a.verdict.localeCompare(b.verdict) || Number(a.launchBundled) - Number(b.launchBundled)),
     };
   }
 

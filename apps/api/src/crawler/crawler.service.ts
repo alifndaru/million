@@ -2,6 +2,7 @@ import { Injectable, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import {
   CrawlerConfigSchema,
+  isLaunchBundled,
   isBotWallet,
   isJunkWallet,
   whaleScore,
@@ -253,6 +254,7 @@ export class CrawlerService implements OnModuleInit, OnModuleDestroy {
               verdict: report.verdict,
               whaleCount: 0,
               holders: [],
+              launchBundled: isLaunchBundled(report),
               liquidityUsd: report.liquidityUsd,
               marketCapUsd: report.marketCapUsd,
               pairCreatedAt: report.pairCreatedAt,
