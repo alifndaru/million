@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { STRATEGY_PRESETS, type OpportunityConfig } from '@million/shared';
+import type { OpportunityConfig } from '@million/shared';
+import { PresetPicker } from '../components/PresetPicker';
 import { useCrawler, useOpportunityConfig, useSetCrawlerConfig, useSetOpportunityConfig, useTrading } from '../api';
 import { Choice, Num, RuleField, RuleSection, Toggle } from '../components/RuleField';
 import { ThresholdFields } from '../components/ThresholdFields';
@@ -43,28 +44,7 @@ export function Rules() {
         </span>
       </div>
 
-      <div className="panel p-4">
-        <div className="eyebrow">
-          Preset{c.strategyPreset && <span className="normal-case tracking-normal text-neon"> · berdasarkan {STRATEGY_PRESETS.find((p) => p.name === c.strategyPreset)?.label ?? c.strategyPreset}</span>}
-        </div>
-        <p className="text-xs text-dim mt-1 mb-3">Titik awal yang konsisten, bukan pengunci — semua pengaturan di bawah tetap bisa diedit setelah diterapkan.</p>
-        <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-3">
-          {STRATEGY_PRESETS.map((p) => (
-            <button
-              key={p.id}
-              className={`btn py-2! px-3! text-left h-full ${c.strategyPreset === p.name ? '' : 'opacity-60'}`}
-              onClick={() => {
-                if (!window.confirm(`Terapkan "${p.label}"?\n\n${p.tagline}\n\nMenimpa pengaturan dan threshold. Pertimbangkan reset book — perubahan aturan di tengah eksperimen memecah data.`)) return;
-                setC({ ...c, ...p.opportunity, strategyPreset: p.name });
-                if (crawler?.config) saveCrawler.mutate({ ...crawler.config, thresholds: { ...crawler.config.thresholds, ...p.thresholds } });
-              }}
-            >
-              <span className="font-bold block">{p.label}</span>
-              <span className="text-[0.7rem] leading-snug normal-case tracking-normal text-dim block mt-1">{p.tagline}</span>
-            </button>
-          ))}
-        </div>
-      </div>
+      <PresetPicker config={c} setConfig={setC} />
 
       <div className="grid lg:grid-cols-2 gap-4">
         <RuleSection title="1 · Sinyal" subtitle="Apa yang mengubah pembelian whale menjadi trade kita.">
