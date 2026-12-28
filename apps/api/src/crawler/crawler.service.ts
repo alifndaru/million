@@ -172,6 +172,25 @@ export class CrawlerService implements OnModuleInit, OnModuleDestroy {
         const fresh = movers.filter((m) => !m.alreadyTracked).slice(0, config.trendingPerIteration);
         if (fresh.length) await this.tokens.import(fresh.map((m) => m.mint), 'trending-auto');
         say(`trending: ${fresh.length} new pumped token(s) imported (≥ +${config.trendingMinPumpPct}% 24h)`);
+
+        // earliest buyers of each new token, recorded to EarlyBuyer. Priced up front
+        // (pages x enhanced call + index walk) so the iteration budget stays honest.
+        if (config.trendingEarlyPages > 0) {
+          const earlyCost = config.trendingEarlyPages * ENHANCED + config.trendingEarlyIndexCalls;
+          for (const m of fresh) {
+            if (credits < earlyCost || this.stopRequested) break;
+            const report = await this.discovery
+              .early(m.mint, config.discoveryMinSol, config.trendingEarlyPages, config.trendingEarlyIndexCalls)
+              .catch((e) => {
+                say(`  early ${m.symbol ?? m.mint.slice(0, 8)} failed: ${e.message}`);
+                return null;
+              });
+            credits -= earlyCost;
+            if (report) {
+              say(`  early ${m.symbol ?? m.mint.slice(0, 8)}: ${report.candidates.length} buyers${report.reachedLaunch ? '' : ' (launch not reached)'}`);
+            }
+          }
+        }
       }
 
       // ── wallet source: keep consensus fresh by re-analyzing the stalest wallets ──

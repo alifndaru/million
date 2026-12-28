@@ -410,6 +410,8 @@ export const CrawlerConfigSchema = z.object({
     .default({ wallets: true, tokens: true, trending: false }),
   trendingMinPumpPct: z.coerce.number().min(0).max(10_000).default(50), // +% over 24h, DexScreener priceChange.h24
   trendingPerIteration: z.coerce.number().int().min(0).max(50).default(5), // tokens imported per iteration, the rest wait
+  trendingEarlyPages: z.coerce.number().int().min(0).max(10).default(2), // oldest tx pages read per new token; 0 = import only
+  trendingEarlyIndexCalls: z.coerce.number().int().min(1).max(100).default(10), // signature-index walk cap per new token
   intervalMinutes: z.coerce.number().min(5).max(1440).default(30),
   creditsPerIteration: z.coerce.number().min(10).max(50_000).default(8_000), // REAL Helius credits — enhanced calls bill 10 each
   maxTokensChecked: z.coerce.number().min(1).max(200).default(80),
