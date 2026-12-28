@@ -5,7 +5,7 @@ import { SessionStore } from './sessions';
 export const AUTH_COOKIE = 'million_session';
 
 /**
- * Login is on when APP_PASSWORD_HASH is set (see scripts/make-password-hash.mjs).
+ * Login is on when APP_PASSWORD_HASH is set (create it with tools/make-password-hash.mjs).
  * The plain password never reaches the environment or the disk.
  */
 @Injectable()
