@@ -27,6 +27,6 @@ rl.question("Password baru: ", (password) => {
   const salt = randomBytes(16);
   const key = scryptSync(password, salt, 64);
   console.log(
-    `APP_PASSWORD_HASH=scrypt$${salt.toString("hex")}$${key.toString("hex")}`,
+    `APP_PASSWORD_HASH=scrypt:${salt.toString("hex")}:${key.toString("hex")}`,
   );
 });
