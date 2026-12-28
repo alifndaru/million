@@ -9,10 +9,11 @@ import { TokensController } from './tokens.controller';
 import { ConvictionService } from './conviction.service';
 import { TokensService } from './tokens.service';
 import { MoversService } from '../analysis/movers.service';
+import { OutcomeService } from './outcome.service';
 
 @Module({
   controllers: [TokensController],
-  providers: [ConvictionService, TokensService, MoversService, TokenCheckService, DexScreenerService, RugcheckService,
+  providers: [ConvictionService, TokensService, MoversService, OutcomeService, TokenCheckService, DexScreenerService, RugcheckService,
     JupiterService, HeliusService, PrismaService],
 })
 export class TokensModule {}

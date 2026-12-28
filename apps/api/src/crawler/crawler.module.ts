@@ -14,6 +14,7 @@ import { PrismaService } from '../prisma.service';
 import { CrawlerController } from './crawler.controller';
 import { CrawlerService } from './crawler.service';
 import { MoversService } from '../analysis/movers.service';
+import { OutcomeService } from '../tokens/outcome.service';
 import { TokensService } from '../tokens/tokens.service';
 import { EventsBusModule } from '../common/events.bus';
 
@@ -22,6 +23,7 @@ import { EventsBusModule } from '../common/events.bus';
   controllers: [CrawlerController],
   providers: [
     CrawlerService,
+    OutcomeService,
     MoversService,
     TokensService,
     GemsService,

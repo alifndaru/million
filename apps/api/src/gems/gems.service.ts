@@ -3,6 +3,7 @@ import type { CheckStatus, GemsRunData, GemToken, TokenCheckThresholds } from '@
 import { ConsensusService } from '../analysis/consensus.service';
 import { TokenCheckService } from '../screener/token-check.service';
 import { PrismaService } from '../prisma.service';
+import { OutcomeService } from '../tokens/outcome.service';
 
 const KEEP_RUNS = 5;
 const VERDICT_RANK: Record<CheckStatus, number> = { pass: 0, warn: 1, unknown: 2, fail: 3 };
@@ -21,6 +22,7 @@ export class GemsService {
     private readonly consensus: ConsensusService,
     private readonly tokenCheck: TokenCheckService,
     private readonly prisma: PrismaService,
+    private readonly outcomes: OutcomeService,
   ) {}
 
   async latest(): Promise<GemsRunData | null> {
@@ -34,6 +36,8 @@ export class GemsService {
     try {
       const data = await this.compute(thresholds, minOpenSol);
       await this.prisma.gemsRun.create({ data: { data: JSON.stringify(data) } });
+      // label every judged token, PASS and FAIL alike, so outcomes can be compared later
+      await this.outcomes.recordDetections(data.gems).catch(() => 0);
       const stale = await this.prisma.gemsRun.findMany({ orderBy: { id: 'desc' }, skip: KEEP_RUNS, select: { id: true } });
       if (stale.length) await this.prisma.gemsRun.deleteMany({ where: { id: { in: stale.map((r) => r.id) } } });
       return data;

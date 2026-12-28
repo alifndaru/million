@@ -252,6 +252,30 @@ model BacktestRun {
   payload String // JSON BacktestResult
 }
 
+/// Outcome label for every token the gauntlet judged, PASS or FAIL alike. The
+/// comparison that matters is passed vs failed tokens, so failures are kept.
+/// Max is the highest price SAMPLED in each window (sweeps are periodic), not
+/// the true intra-window peak: it understates real highs, never overstates them.
+model TokenOutcome {
+  id          Int       @id @default(autoincrement())
+  mint        String    @unique
+  symbol      String?
+  verdict     String // pass | warn | fail | unknown, as judged at detection
+  detectedAt  DateTime  @default(now())
+  priceAtDetectUsd Float?
+  liquidityAtDetectUsd Float?
+  marketCapAtDetectUsd Float?
+  maxPrice1hUsd Float?
+  maxPrice6hUsd Float?
+  maxPrice24hUsd Float?
+  price24hUsd Float?
+  resolvedAt  DateTime? // set once the 24h window closes and the row is final
+  dead        Boolean   @default(false) // no quotable price at a sweep: pool gone, counted as zero
+
+  @@index([verdict])
+  @@index([detectedAt])
+}
+
 /// Earliest buyers of a token, from walking its signature index back to launch.
 /// One row per (mint, buyer): a rescan updates the row instead of duplicating it,
 /// so "who was early on many tokens" is a GROUP BY on wallet.

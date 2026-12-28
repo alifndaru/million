@@ -14,6 +14,7 @@ import { ZodPipe } from '../zod.pipe';
 import { TokensService } from './tokens.service';
 import { ConvictionService } from './conviction.service';
 import { MoversService } from '../analysis/movers.service';
+import { OutcomeService } from './outcome.service';
 
 const MoversQuerySchema = z.object({
   minPump: z.coerce.number().min(0).default(50),
@@ -32,6 +33,7 @@ export class TokensController {
   constructor(
     private readonly tokens: TokensService,
     private readonly movers: MoversService,
+    private readonly outcomes: OutcomeService,
     private readonly conviction: ConvictionService,
   ) {}
 
@@ -81,6 +83,11 @@ export class TokensController {
   @Get('famous')
   famous() {
     return this.tokens.famous();
+  }
+
+  @Get('outcomes/summary')
+  outcomeSummary() {
+    return this.outcomes.summary();
   }
 
   @Get(':mint')

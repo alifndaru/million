@@ -8,10 +8,11 @@ import { TokenCheckService } from '../screener/token-check.service';
 import { PrismaService } from '../prisma.service';
 import { GemsController } from './gems.controller';
 import { GemsService } from './gems.service';
+import { OutcomeService } from '../tokens/outcome.service';
 
 @Module({
   controllers: [GemsController],
-  providers: [GemsService, ConsensusService, TokenCheckService, DexScreenerService, RugcheckService,
+  providers: [GemsService, OutcomeService, ConsensusService, TokenCheckService, DexScreenerService, RugcheckService,
     JupiterService, HeliusService, PrismaService],
 })
 export class GemsModule {}
