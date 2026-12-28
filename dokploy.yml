@@ -17,6 +17,9 @@ services:
       - ANALYSIS_MAX_PAGES=${ANALYSIS_MAX_PAGES:-3}
       - WEBHOOK_URL=${WEBHOOK_URL:-}
       - WEBHOOK_SECRET=${WEBHOOK_SECRET:-}
+      # Login: without these, compose never passes the hash into the container
+      - APP_PASSWORD_HASH=${APP_PASSWORD_HASH:-}
+      - COOKIE_SECURE=${COOKIE_SECURE:-1}
     volumes:
       - million-data:/app/data
     ports:

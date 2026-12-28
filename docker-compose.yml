@@ -21,6 +21,9 @@ services:
       # Optional - webhook mode (for >25 wallets)
       - WEBHOOK_URL=${WEBHOOK_URL:-}
       - WEBHOOK_SECRET=${WEBHOOK_SECRET:-}
+      # Login: without these, compose never passes the hash into the container
+      - APP_PASSWORD_HASH=${APP_PASSWORD_HASH:-}
+      - COOKIE_SECURE=${COOKIE_SECURE:-1}
       # Optional - live trading (DANGEROUS - real money!)
       - EXECUTOR=${EXECUTOR:-}
       - EXECUTOR_KEYPAIR_PATH=${EXECUTOR_KEYPAIR_PATH:-}
