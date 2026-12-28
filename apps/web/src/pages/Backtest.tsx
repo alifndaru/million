@@ -115,13 +115,13 @@ function SwingPanel() {
         </button>
       </div>
       {rows.length === 0 ? (
-        <p className="px-4 pb-4 text-sm text-dim">No hourly paths yet — fetch some to compare multi-day holds.</p>
+        <p className="px-4 pb-4 text-sm text-dim">Belum ada path per jam — ambil dulu untuk membandingkan hold beberapa hari.</p>
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full text-sm font-mono">
             <thead>
               <tr className="text-left text-dim text-xs">
-                <th className="px-4 py-2 font-normal">strategy</th>
+                <th className="px-4 py-2 font-normal">Strategi</th>
                 <th className="px-4 py-2 font-normal text-right">avg</th>
                 <th className="px-4 py-2 font-normal text-right">median</th>
                 <th className="px-4 py-2 font-normal text-right">win rate</th>
@@ -164,7 +164,7 @@ function HoldPanel() {
     <div className="panel">
       <div className="px-4 pt-4 pb-2 eyebrow">
         Where the roster's profit lives, by hold time
-        <Info text="Closed roster trades of 1+ ◎, grouped by how long they were held. Read the shape; the SOL amounts come from historical analysis." />
+        <Info text="Trade roster yang sudah ditutup dengan nilai 1+ ◎, dikelompokkan menurut lama dipegang. Baca polanya; jumlah SOL berasal dari analisis historis." />
       </div>
       <div className="overflow-x-auto">
         <table className="w-full text-sm font-mono">

@@ -52,14 +52,14 @@ export function DecisionLog({ mint }: { mint?: string }) {
               {f.label}
             </button>
           ))}
-          <label className="flex items-center gap-1.5 text-dim cursor-pointer" title="Small buys, tokens received for free, transfers out: the frequent, routine skips.">
+          <label className="flex items-center gap-1.5 text-dim cursor-pointer" title="Pembelian kecil, token yang diterima gratis, transfer keluar: skip rutin yang sering terjadi.">
             <input type="checkbox" checked={quiet} onChange={(e) => setQuiet(e.target.checked)} />
             routine skips
           </label>
         </div>
       </div>
       {isLoading ? (
-        <p className="px-4 pb-4 text-sm text-dim">Loading…</p>
+        <p className="px-4 pb-4 text-sm text-dim">Memuat…</p>
       ) : shown.length === 0 ? (
         <p className="px-4 pb-4 text-sm text-dim">
           {mint

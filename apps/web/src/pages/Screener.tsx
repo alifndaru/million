@@ -42,7 +42,7 @@ export function Screener() {
         <label className="flex items-center justify-between gap-4 text-sm">
           <span>
             Min. ukuran posisi terbuka (SOL)
-            <span className="block text-xs text-dim">entry di bawah ini adalah dust, bukan conviction — mempengaruhi jumlah open, filter dan rekomendasi</span>
+            <span className="block text-xs text-dim">entry di bawah ini adalah dust, bukan conviction — mempengaruhi jumlah posisi terbuka, filter, dan rekomendasi</span>
           </span>
           <input
             type="number"

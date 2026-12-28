@@ -57,9 +57,9 @@ export function Recs() {
                 <table className="w-full text-sm font-mono">
                   <thead>
                     <tr className="text-left text-dim text-xs">
-                      <th className="px-4 py-2 font-normal">token</th>
-                      <th className="px-4 py-2 font-normal">held by</th>
-                      <th className="px-4 py-2 font-normal">wallets</th>
+                      <th className="px-4 py-2 font-normal">Token</th>
+                      <th className="px-4 py-2 font-normal">Dipegang oleh</th>
+                      <th className="px-4 py-2 font-normal">Wallet</th>
                       <th className="px-4 py-2 font-normal"></th>
                     </tr>
                   </thead>
@@ -107,7 +107,7 @@ export function Recs() {
       ) : null}
 
       <div className="panel p-4">
-        <span className="eyebrow">Possible later</span>
+        <span className="eyebrow">Kemungkinan nanti</span>
         <ul className="mt-3 flex flex-col gap-2">
           {LATER_IDEAS.map((idea) => (
             <li key={idea.name} className="flex items-baseline gap-3 text-sm">

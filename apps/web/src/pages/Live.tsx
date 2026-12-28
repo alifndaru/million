@@ -138,7 +138,7 @@ export function Live() {
                           {e.symbol && e.mint && <TokenName mint={e.mint} symbol={e.symbol} />}
                           <Addr address={e.mint} kind="token" />
                           {oppMints.has(e.mint) && (
-                            <Link to="/opportunities" title="this token fired an opportunity" className="text-neon border border-neon/50 px-1 text-[0.6rem] font-bold tracking-widest hover:bg-neon/10">OPP</Link>
+                            <Link to="/opportunities" title="token ini memicu peluang" className="text-neon border border-neon/50 px-1 text-[0.6rem] font-bold tracking-widest hover:bg-neon/10">OPP</Link>
                           )}
                         </span>
                       ) : (

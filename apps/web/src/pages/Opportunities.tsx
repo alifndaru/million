@@ -33,7 +33,7 @@ function SubbedWalletsButton({ count }: { count: number }) {
             <div
               className="panel panel-raised w-[30rem] max-w-full max-h-[75vh] p-5 flex flex-col gap-3"
               role="dialog"
-              aria-label="Subscribed wallets"
+              aria-label="Wallet yang di-subscribe"
               onClick={(e) => e.stopPropagation()}
             >
               <div className="flex items-center justify-between">
@@ -74,7 +74,7 @@ function SubbedWalletsButton({ count }: { count: number }) {
                         <span className="text-dim text-xs">{w.metrics?.winRate !== null && w.metrics ? `WR ${Math.round((w.metrics.winRate ?? 0) * 100)}%` : ''}</span>
                         <button
                           className="text-xs text-dim hover:text-loss"
-                          title="Unsubscribe"
+                          title="Berhenti subscribe"
                           disabled={setSubscribed.isPending}
                           onClick={() => setSubscribed.mutate({ address: w.address, subscribed: false })}
                         >
@@ -160,7 +160,7 @@ export function Opportunities() {
                   {o.fillGapPct !== null && o.fillGapPct !== undefined && (
                     <span
                       className={`text-xs font-mono ${Math.abs(o.fillGapPct) > 30 ? 'text-loss' : 'text-dim'}`}
-                      title="Our price vs the whale's fill when the signal fired. A big gap means a real price spike, or a lagging price feed."
+                      title="Harga kita vs harga whale saat sinyal terpicu. Selisih besar berarti lonjakan harga nyata, atau feed harga yang tertinggal."
                     >
                       fill {o.fillGapPct > 0 ? '+' : ''}{o.fillGapPct}%
                     </span>

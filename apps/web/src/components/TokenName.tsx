@@ -10,7 +10,7 @@ export function TokenName({ mint, symbol }: { mint: string; symbol: string | nul
       href={classicUrl('token', mint)}
       target="_blank"
       rel="noopener noreferrer"
-      title="Open chart on DexScreener"
+      title="Buka chart di DexScreener"
       className="text-bright font-semibold hover:text-neon hover:underline"
     >
       {symbol}

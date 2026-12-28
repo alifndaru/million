@@ -66,13 +66,13 @@ export function Copyability() {
             <table className="w-full text-sm font-mono">
               <thead>
                 <tr className="text-left text-dim text-xs">
-                  <th className="px-4 py-2 font-normal">wallet</th>
-                  <th className="px-4 py-2 font-normal text-right">score</th>
-                  <th className="px-4 py-2 font-normal text-right">trades</th>
-                  <th className="px-4 py-2 font-normal text-right">whale ret</th>
-                  <th className="px-4 py-2 font-normal text-right">copier ret</th>
-                  <th className="px-4 py-2 font-normal text-right">retention</th>
-                  <th className="px-4 py-2 font-normal">measured</th>
+                  <th className="px-4 py-2 font-normal">Wallet</th>
+                  <th className="px-4 py-2 font-normal text-right">Skor</th>
+                  <th className="px-4 py-2 font-normal text-right">Trade</th>
+                  <th className="px-4 py-2 font-normal text-right">Return whale</th>
+                  <th className="px-4 py-2 font-normal text-right">Return kita</th>
+                  <th className="px-4 py-2 font-normal text-right">Retensi edge</th>
+                  <th className="px-4 py-2 font-normal">Diukur</th>
                 </tr>
               </thead>
               <tbody>

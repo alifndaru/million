@@ -65,7 +65,7 @@ export function Executor() {
       )}
 
       <PositionsTable
-        title={`Open · ${data?.open.length ?? 0}`}
+        title={`Terbuka · ${data?.open.length ?? 0}`}
         rows={data?.open ?? []}
         empty="Belum ada posisi terbuka — otomatis terbuka saat ada peluang."
         onClose={(id) => close.mutate(id)}
@@ -74,15 +74,15 @@ export function Executor() {
       <ShadowPanel />
 
       <PositionsTable
-        title={`Closed · ${data?.closed.length ?? 0}`}
+        title={`Ditutup · ${data?.closed.length ?? 0}`}
         rows={data?.closed ?? []}
         empty="Belum ada posisi ditutup — expectancy muncul saat trade selesai."
       />
 
       <p className="text-xs text-dim">
-        Position size, TP/SL, slippage, max hold and caps live on the{' '}
-        <Link to="/opportunities" className="text-neon hover:underline">Opportunities page</Link>. Executor is pluggable:
-        live trading is one provider swap away, gated on the expectancy above.
+        Ukuran posisi, TP/SL, slippage, maks. hold, dan batas diatur di halaman{' '}
+        <Link to="/opportunities" className="text-neon hover:underline">Peluang</Link>. Eksekutor bisa diganti: trading live
+        tinggal ganti provider, dengan syarat expectancy di atas sudah positif.
       </p>
     </div>
   );
@@ -118,14 +118,14 @@ function PositionsTable({ title, rows, empty, onClose, closing }: {
           <table className="w-full text-sm font-mono">
             <thead>
               <tr className="text-dim text-xs">
-                <SortHeader label="token" colKey="token" sortKey={sort.sortKey} dir={sort.dir} onToggle={sort.toggle} />
-                <SortHeader label="from" colKey="from" sortKey={sort.sortKey} dir={sort.dir} onToggle={sort.toggle} />
-                <SortHeader label="size" colKey="size" sortKey={sort.sortKey} dir={sort.dir} onToggle={sort.toggle} right />
-                <SortHeader label="entry $" colKey="entry" sortKey={sort.sortKey} dir={sort.dir} onToggle={sort.toggle} right />
-                <SortHeader label={onClose ? 'now $' : 'exit $'} colKey="now" sortKey={sort.sortKey} dir={sort.dir} onToggle={sort.toggle} right />
+                <SortHeader label="Token" colKey="token" sortKey={sort.sortKey} dir={sort.dir} onToggle={sort.toggle} />
+                <SortHeader label="Dari" colKey="from" sortKey={sort.sortKey} dir={sort.dir} onToggle={sort.toggle} />
+                <SortHeader label="Ukuran" colKey="size" sortKey={sort.sortKey} dir={sort.dir} onToggle={sort.toggle} right />
+                <SortHeader label="Harga masuk $" colKey="entry" sortKey={sort.sortKey} dir={sort.dir} onToggle={sort.toggle} right />
+                <SortHeader label={onClose ? 'Harga sekarang $' : 'Harga keluar $'} colKey="now" sortKey={sort.sortKey} dir={sort.dir} onToggle={sort.toggle} right />
                 <SortHeader label="PnL" colKey="pnl" sortKey={sort.sortKey} dir={sort.dir} onToggle={sort.toggle} right />
-                <SortHeader label={onClose ? 'opened' : 'closed'} colKey="when" sortKey={sort.sortKey} dir={sort.dir} onToggle={sort.toggle} />
-                {onClose ? <th className="px-4 py-2 font-normal"></th> : <SortHeader label="reason" colKey="reason" sortKey={sort.sortKey} dir={sort.dir} onToggle={sort.toggle} />}
+                <SortHeader label={onClose ? 'Dibuka' : 'Ditutup'} colKey="when" sortKey={sort.sortKey} dir={sort.dir} onToggle={sort.toggle} />
+                {onClose ? <th className="px-4 py-2 font-normal"></th> : <SortHeader label="Alasan" colKey="reason" sortKey={sort.sortKey} dir={sort.dir} onToggle={sort.toggle} />}
               </tr>
             </thead>
             <tbody>
@@ -158,7 +158,7 @@ function PositionsTable({ title, rows, empty, onClose, closing }: {
                     </td>
                     <td className="px-4 py-2 text-xs">
                       {onClose ? (
-                        <button className="btn btn-danger py-1! px-2! text-[0.6rem]!" disabled={closing} onClick={() => onClose(p.id)}>close</button>
+                        <button className="btn btn-danger py-1! px-2! text-[0.6rem]!" disabled={closing} onClick={() => onClose(p.id)}>tutup</button>
                       ) : (
                         <span className="text-dim">{REASON_LABEL[p.exitReason ?? ''] ?? p.exitReason}</span>
                       )}
@@ -180,17 +180,17 @@ function ShadowPanel() {
   if (stats.length === 0) return null;
   return (
     <div className="panel">
-      <div className="px-4 pt-4 pb-2 eyebrow">Guard shadow book — what the skipped trades did</div>
+      <div className="px-4 pt-4 pb-2 eyebrow">Buku bayangan penjaga — apa yang terjadi pada trade yang dilewati</div>
       <div className="overflow-x-auto">
         <table className="w-full text-sm font-mono">
           <thead>
             <tr className="text-left text-dim text-xs">
-              <th className="px-4 py-2 font-normal">guard</th>
-              <th className="px-4 py-2 font-normal text-right">watching</th>
-              <th className="px-4 py-2 font-normal text-right">resolved</th>
-              <th className="px-4 py-2 font-normal text-right">skipped trades avg</th>
-              <th className="px-4 py-2 font-normal text-right">avg peak</th>
-              <th className="px-4 py-2 font-normal text-right">avoided ◎</th>
+              <th className="px-4 py-2 font-normal">Penjaga</th>
+              <th className="px-4 py-2 font-normal text-right">Dipantau</th>
+              <th className="px-4 py-2 font-normal text-right">Selesai</th>
+              <th className="px-4 py-2 font-normal text-right">Rata-rata trade yang dilewati</th>
+              <th className="px-4 py-2 font-normal text-right">Rata-rata puncak</th>
+              <th className="px-4 py-2 font-normal text-right">Dihindari ◎</th>
             </tr>
           </thead>
           <tbody>
@@ -202,7 +202,7 @@ function ShadowPanel() {
                 <td className={`px-4 py-2 text-right ${g.avgPnlPct == null ? 'text-dim' : g.avgPnlPct < 0 ? 'text-profit' : 'text-loss'}`}>
                   {g.avgPnlPct == null ? '—' : `${g.avgPnlPct > 0 ? '+' : ''}${g.avgPnlPct}%`}
                 </td>
-                <td className={`px-4 py-2 text-right ${(g.avgPeakPct ?? 0) > 0 ? 'text-loss' : 'text-dim'}`} title="The best the skipped trade got: what a trailing exit could have caught.">
+                <td className={`px-4 py-2 text-right ${(g.avgPeakPct ?? 0) > 0 ? 'text-loss' : 'text-dim'}`} title="Puncak terbaik dari trade yang dilewati: kira-kira yang bisa ditangkap trailing exit.">
                   {g.avgPeakPct == null ? '—' : `+${g.avgPeakPct}%`}
                 </td>
                 <td className={`px-4 py-2 text-right font-bold ${g.avoidedSol > 0 ? 'text-profit' : g.avoidedSol < 0 ? 'text-loss' : 'text-dim'}`}>
@@ -214,11 +214,11 @@ function ShadowPanel() {
         </table>
       </div>
       <p className="px-4 py-3 text-xs text-dim">
-        Every skipped signal that would OTHERWISE have traded becomes a phantom position. The 6h mark is buy-and-hold;
-        "avg peak" is the best it ever showed, which is closer to what our trailing exit would have caught —
-        the signal walks every remaining gate (gauntlet included) before the phantom is recorded, so a guard is never
-        credited for junk another gate would have caught. A guard whose skipped trades average red is earning its keep;
-        one whose phantoms keep winning deserves loosening.
+        Setiap sinyal yang dilewati tetapi seharusnya ter-trade menjadi posisi bayangan. Tanda 6 jam adalah buy-and-hold;
+        "rata-rata puncak" adalah nilai tertinggi yang pernah dicapai, lebih dekat ke yang bisa ditangkap trailing exit —
+        sinyal melewati setiap gerbang lain (termasuk gauntlet) sebelum posisi bayangan dicatat, jadi penjaga tidak dianggap
+        berjasa atas sampah yang sebenarnya akan ditangkap gerbang lain. Penjaga yang trade-nya rata-rata rugi sudah bekerja;
+        yang posisi bayangannya terus untung layak dilonggarkan.
       </p>
     </div>
   );

@@ -145,7 +145,7 @@ export function WalletDetail() {
                 <button
                   className="btn py-1! px-2! text-[0.6rem]!"
                   disabled={subscribeOwner.isPending}
-                  title="Subscribe every wallet this owner uses."
+                  title="Subscribe semua wallet milik owner ini."
                   onClick={() =>
                     subscribeOwner.mutate({
                       address: wallet.address,
@@ -200,12 +200,12 @@ export function WalletDetail() {
             disabled={removeWallet.isPending}
             title="Hapus wallet ini dari daftar"
             onClick={() => {
-              if (window.confirm(`Remove ${wallet.label ?? truncAddr(wallet.address)} from the roster?`)) {
+              if (window.confirm(`Hapus ${wallet.label ?? truncAddr(wallet.address)} dari daftar?`)) {
                 removeWallet.mutate(wallet.address, { onSuccess: () => void navigate({ to: '/wallets' }) });
               }
             }}
           >
-            Remove
+            Hapus
           </button>
           <div className="text-xs text-dim mt-2" title={wallet.lastAnalyzedAt ?? ""}>terakhir dianalisis {fmtAgo(wallet.lastAnalyzedAt)}</div>
         </div>
@@ -236,11 +236,11 @@ export function WalletDetail() {
             />
             {wallet.unrealized && (
               <StatTile
-                label="Unrealized PnL"
+                label="PnL Belum Realisasi"
                 value={`${wallet.unrealized.pnlSol > 0 ? '+' : ''}${wallet.unrealized.pnlSol} \u25ce`}
                 sub={`${wallet.unrealized.priced}/${wallet.unrealized.positions} valued \u00b7 ${wallet.unrealized.costSol} \u25ce at cost${wallet.unrealized.pnlPct !== null ? ` \u00b7 ${wallet.unrealized.pnlPct > 0 ? '+' : ''}${wallet.unrealized.pnlPct}%` : ''}`}
                 tone={wallet.unrealized.pnlSol > 0 ? 'profit' : wallet.unrealized.pnlSol < 0 ? 'loss' : 'default'}
-                hint={`Open positions at today's prices (${wallet.unrealized.priced} of ${wallet.unrealized.positions} priced). Tokens with no price count as worthless.`}
+                hint={`Posisi terbuka di harga hari ini (${wallet.unrealized.priced} dari ${wallet.unrealized.positions} punya harga). Token tanpa harga dihitung nol.`}
               />
             )}
             <StatTile label="Win Rate" value={fmtPct(m.winRate)} sub={`${m.closedTokens} token selesai`} hint="Persentase token yang profit. Selesai = minimal 1 beli dan 1 jual." />

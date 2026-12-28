@@ -330,7 +330,7 @@ export function Wallets() {
                     })}
                     <label className="flex items-center gap-3 text-sm cursor-pointer border-t border-line pt-3">
                       <input type="checkbox" className="checkbox" checked={purgePnlOn} onChange={(e) => setPurgePnlOn(e.target.checked)} />
-                      <span>realized PnL under</span>
+                      <span>PnL realisasi di bawah</span>
                       <input
                         type="number"
                         step={1}
@@ -346,7 +346,7 @@ export function Wallets() {
                     </label>
                     <label className="flex items-center gap-3 text-sm cursor-pointer">
                       <input type="checkbox" className="checkbox" checked={purgeHoldOn} onChange={(e) => setPurgeHoldOn(e.target.checked)} />
-                      <span>median hold under</span>
+                      <span>median hold di bawah</span>
                       <input
                         type="number"
                         min={0}
@@ -490,7 +490,7 @@ export function Wallets() {
                         <Link
                           to="/wallets/$address"
                           params={{ address: w.address }}
-                          title="Open wallet detail"
+                          title="Lihat detail wallet"
                           className="text-dim hover:text-neon inline-flex"
                         >
                           <EyeIcon />

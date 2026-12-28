@@ -29,14 +29,14 @@ export function Addr({ address, full = false, kind = 'wallet', symbol }: { addre
         }}
       >
         {full ? address : truncAddr(address)}
-        {copied && <span className="text-dim ml-1 text-[0.6rem]">copied</span>}
+        {copied && <span className="text-dim ml-1 text-[0.6rem]">disalin</span>}
       </button>
       {kind === 'wallet' && (
         <a
           href={explorerUrl(kind, address)}
           target="_blank"
           rel="noopener noreferrer"
-          title="Open wallet in GMGN"
+          title="Buka wallet di GMGN"
           className="text-dim hover:text-neon text-xs leading-none"
         >
           ↗

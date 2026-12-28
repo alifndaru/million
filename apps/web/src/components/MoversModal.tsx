@@ -44,12 +44,12 @@ export function MoversModal() {
             <div
               className="panel panel-raised w-[54rem] max-w-full h-[85vh] p-6 flex flex-col gap-4"
               role="dialog"
-              aria-label="Find movers"
+              aria-label="Cari token pump"
               onClick={(e) => e.stopPropagation()}
             >
               <div className="flex items-center justify-between gap-4">
                 <div>
-                  <h2 className="text-lg font-bold text-bright tracking-wide">Tokens that pumped</h2>
+                  <h2 className="text-lg font-bold text-bright tracking-wide">Token yang pump</h2>
                   <p className="text-xs text-dim mt-0.5">
                     trending + boosts, ranked by 24h change · liq banded $25k–$3M · meme-sized only
                   </p>
@@ -81,13 +81,13 @@ export function MoversModal() {
 
               <div className="flex-1 min-h-0 overflow-y-auto border-t border-line">
                 {params === null ? (
-                  <p className="text-sm text-dim py-10 text-center">Set your filters and hit Search — external APIs, ~20s.</p>
+                  <p className="text-sm text-dim py-10 text-center">Atur filter lalu tekan Cari — memanggil API eksternal, sekitar 20 detik.</p>
                 ) : isFetching ? (
-                  <p className="text-sm text-dim py-10 text-center">Hunting movers… (~20s, external APIs)</p>
+                  <p className="text-sm text-dim py-10 text-center">Mencari token pump… (sekitar 20 detik, API eksternal)</p>
                 ) : error ? (
                   <p className="text-sm text-loss py-6 text-center">{error.message}</p>
                 ) : movers.length === 0 ? (
-                  <p className="text-sm text-dim py-10 text-center">No movers match — lower the pump bar or widen the mcap range.</p>
+                  <p className="text-sm text-dim py-10 text-center">Tidak ada token yang cocok — turunkan batas pump atau perlebar rentang market cap.</p>
                 ) : (
                   <table className="w-full text-sm font-mono">
                     <thead className="sticky top-0 bg-deck2">
@@ -100,11 +100,11 @@ export function MoversModal() {
                             onChange={(e) => setSelected(e.target.checked ? new Set(selectable.map((m) => m.mint)) : new Set())}
                           />
                         </th>
-                        <th className="py-2 pr-4 font-normal">token</th>
+                        <th className="py-2 pr-4 font-normal">Token</th>
                         <th className="py-2 pr-4 font-normal text-right">24h</th>
-                        <th className="py-2 pr-4 font-normal text-right">liq</th>
-                        <th className="py-2 pr-4 font-normal text-right">mcap</th>
-                        <th className="py-2 font-normal text-right">vol 24h</th>
+                        <th className="py-2 pr-4 font-normal text-right">Likuiditas</th>
+                        <th className="py-2 pr-4 font-normal text-right">Market cap</th>
+                        <th className="py-2 font-normal text-right">Volume 24j</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -112,7 +112,7 @@ export function MoversModal() {
                         <tr key={m.mint} className="border-t border-line hover:bg-deck2 cursor-pointer" onClick={() => !m.alreadyTracked && toggle(m.mint)}>
                           <td className="py-2.5 pr-2" onClick={(e) => e.stopPropagation()}>
                             {m.alreadyTracked ? (
-                              <span className="text-dim text-xs" title="Already tracked">✓</span>
+                              <span className="text-dim text-xs" title="Sudah di-track">✓</span>
                             ) : (
                               <input type="checkbox" className="checkbox" checked={selected.has(m.mint)} onChange={() => toggle(m.mint)} />
                             )}

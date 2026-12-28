@@ -301,7 +301,7 @@ function FamousPanel() {
         title="Where the roster printed"
         hint="PnL from round trips we watched close in this token. History, not a signal."
         rows={data.earned}
-        solLabel="realized ◎"
+        solLabel="realisasi ◎"
         pnlTone={true}
       />
     </div>

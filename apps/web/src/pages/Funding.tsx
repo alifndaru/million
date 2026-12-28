@@ -201,7 +201,7 @@ function FundingTable({
                     <Link
                       to="/wallets/$address"
                       params={{ address: l.address }}
-                      title="Open wallet detail (auto-analyzes if unknown)"
+                      title="Lihat detail wallet (otomatis dianalisis jika belum)"
                       className="text-dim hover:text-neon inline-flex"
                     >
                       <EyeIcon />
@@ -229,7 +229,7 @@ function FundingTable({
                   <td className="px-4 py-2 text-right whitespace-nowrap">
                     <button
                       className="btn mr-2 py-1! px-2! text-[0.6rem]!"
-                      title="Trace this wallet's funding chains"
+                      title="Telusuri rantai dana wallet ini"
                       onClick={() => onChain(l.address)}
                     >
                       chain →

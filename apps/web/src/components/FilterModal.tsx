@@ -40,11 +40,11 @@ export function FilterModal<T>({ fields, state, onChange }: FilterModalProps<T>)
           <div
             className="panel panel-raised w-96 max-w-full p-5 flex flex-col gap-4"
             role="dialog"
-            aria-label="Table filters"
+            aria-label="Filter tabel"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between">
-              <span className="eyebrow">Filters</span>
+              <span className="eyebrow">Filter</span>
               <button type="button" className="text-dim hover:text-ink text-sm" onClick={() => setOpen(false)}>
                 ✕
               </button>

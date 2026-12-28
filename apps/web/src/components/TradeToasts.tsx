@@ -43,7 +43,7 @@ export function TradeToasts() {
           <div key={t.id} className={`toast-card bg-deck2/95 backdrop-blur border border-line border-l-4 ${edge} p-3 font-mono text-xs shadow-lg`} style={{ animation: 'toast-in 0.25s ease-out' }}>
             <div className="flex items-baseline justify-between gap-3">
               <span className={`font-bold tracking-widest ${t.kind === 'open' ? 'text-neon' : win ? 'text-profit' : 'text-loss'}`}>
-                {t.kind === 'open' ? '◈ POSITION OPEN' : win ? '▲ CLOSED · WIN' : '▼ CLOSED · LOSS'}
+                {t.kind === 'open' ? '◈ POSISI DIBUKA' : win ? '▲ DITUTUP · UNTUNG' : '▼ DITUTUP · RUGI'}
               </span>
               <span className="text-dim uppercase">{t.mode}</span>
             </div>
