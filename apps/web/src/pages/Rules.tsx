@@ -20,7 +20,7 @@ export function Rules() {
   useEffect(() => {
     if (saved && !c) setC(saved);
   }, [saved, c]);
-  if (!c) return <p className="text-dim text-sm">Loading…</p>;
+  if (!c) return <p className="text-dim text-sm">Memuat…</p>;
 
   const dirty = saved && JSON.stringify(c) !== JSON.stringify(saved);
   const set = (patch: Partial<OpportunityConfig>) => setC({ ...c, ...patch });
@@ -29,32 +29,32 @@ export function Rules() {
     <div className="flex flex-col gap-4">
       <div className="flex items-start justify-between gap-6 flex-wrap">
         <div className="max-w-2xl">
-          <h1 className="text-xl font-bold text-bright tracking-wide">Trading rules</h1>
+          <h1 className="text-xl font-bold text-bright tracking-wide">Aturan Trading</h1>
           <p className="text-sm text-dim mt-1">
-            Ordered the way a signal travels: what fires it, what blocks it, how much we commit, when we leave, and what
-            halts everything. Changes apply to new signals only — open positions keep the rules they were opened under.
+            Urut sesuai alur sinyal: apa yang memicu, apa yang memblokir, berapa yang dipakai, kapan keluar, dan apa yang menghentikan semua.
+            Perubahan hanya berlaku untuk sinyal baru — posisi yang sudah terbuka tetap pakai aturan lama.
           </p>
         </div>
         <span className="flex items-center gap-3">
           {dirty && <span className="text-xs text-warn font-mono">unsaved</span>}
           <button className="btn" disabled={!dirty || save.isPending} onClick={() => save.mutate(c)}>
-            {save.isPending ? 'Saving…' : 'Save rules'}
+            {save.isPending ? 'Menyimpan…' : 'Simpan aturan'}
           </button>
         </span>
       </div>
 
       <div className="panel p-4">
         <div className="eyebrow">
-          Presets{c.strategyPreset && <span className="normal-case tracking-normal text-neon"> · based on {c.strategyPreset}</span>}
+          Preset{c.strategyPreset && <span className="normal-case tracking-normal text-neon"> · berdasarkan {c.strategyPreset}</span>}
         </div>
-        <p className="text-xs text-dim mt-1 mb-3">A coherent starting point, not a lock — every knob below stays editable after applying.</p>
+        <p className="text-xs text-dim mt-1 mb-3">Titik awal yang konsisten, bukan pengunci — semua pengaturan di bawah tetap bisa diedit setelah diterapkan.</p>
         <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-3">
           {STRATEGY_PRESETS.map((p) => (
             <button
               key={p.id}
               className={`btn py-2! px-3! text-left h-full ${c.strategyPreset === p.name ? '' : 'opacity-60'}`}
               onClick={() => {
-                if (!window.confirm(`Apply "${p.name}"?\n\n${p.tagline}\n\nOverwrites the settings it defines and the gauntlet thresholds. Consider resetting the book — rule changes mid-experiment fork the data.`)) return;
+                if (!window.confirm(`Terapkan "${p.name}"?\n\n${p.tagline}\n\nMenimpa pengaturan dan threshold. Pertimbangkan reset book — perubahan aturan di tengah eksperimen memecah data.`)) return;
                 setC({ ...c, ...p.opportunity, strategyPreset: p.name });
                 if (crawler?.config) saveCrawler.mutate({ ...crawler.config, thresholds: { ...crawler.config.thresholds, ...p.thresholds } });
               }}
@@ -67,16 +67,16 @@ export function Rules() {
       </div>
 
       <div className="grid lg:grid-cols-2 gap-4">
-        <RuleSection title="1 · Signals" subtitle="What turns a whale's buy into a trade of ours.">
-          <RuleField label="Signal kinds that trade" hint="Which signals open positions; the feed shows all of them either way. copy = one wallet's buy · consensus = several owners · ladder = repeated buys.">
+        <RuleSection title="1 · Sinyal" subtitle="Apa yang mengubah pembelian whale menjadi trade kita.">
+          <RuleField label="Jenis sinyal yang di-trade" hint="Sinyal mana yang membuka posisi. copy = beli dari 1 wallet · consensus = beberapa owner · ladder = pembelian berulang.">
             <Choice value={c.tradeSignals} options={['all', 'copy', 'consensus', 'ladder'] as const} onChange={(v) => set({ tradeSignals: v })} />
           </RuleField>
-          <RuleField label="Min buy size (copy only)" hint="A single buy must be at least this big. Copy signals only: consensus and ladder use their own totals.">
+          <RuleField label="Min. ukuran beli (copy)" hint="Satu pembelian harus minimal sebesar ini. Hanya untuk sinyal copy.">
             <Num value={c.minBuySol} onChange={(v) => set({ minBuySol: v })} min={0} step={0.5} suffix="◎" />
           </RuleField>
           <RuleField
-            label="Min pool liquidity to trade"
-            hint="Skip tokens whose pool is smaller than this. In thin pools the whale's own buy moves the price, so the fill isn't real. −1 = off."
+            label="Min. likuiditas pool"
+            hint="Lewati token dengan pool lebih kecil dari ini. Pool tipis = harga mudah dimanipulasi. −1 = mati."
             off={c.minTradeLiquidityUsd < 0}
           >
             <Num value={c.minTradeLiquidityUsd} onChange={(v) => set({ minTradeLiquidityUsd: v })} min={-1} step={25000} suffix="$" width="w-28" />
@@ -205,7 +205,7 @@ export function Rules() {
           {crawler?.config ? (
             <ThresholdFields value={crawler.config.thresholds} onChange={(t) => saveCrawler.mutate({ ...crawler.config, thresholds: t })} />
           ) : (
-            <p className="text-sm text-dim">Loading…</p>
+            <p className="text-sm text-dim">Memuat…</p>
           )}
           {saveCrawler.isSuccess && <span className="text-xs text-profit mt-2">saved</span>}
         </div>

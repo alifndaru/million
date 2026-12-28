@@ -28,6 +28,28 @@ const INFRA_ADDRESSES = new Set<string>([
 ]);
 
 const DEFAULT_DEEP_BUCKETS = 24; // time checkpoints sampled across the token's life
+const EARLY_MAX_CANDIDATES = 50;
+
+export interface EarlyCandidate {
+  rank: number;
+  address: string;
+  firstBuyAt: string;
+  boughtSol: number;
+  buyTxs: number;
+  inRoster: boolean;
+}
+
+export interface EarlyReport {
+  mint: string;
+  minSol: number;
+  pages: number;
+  scannedSigs: number;
+  scannedTxs: number;
+  reachedLaunch: boolean;
+  launchSeenAt: string | null;
+  candidates: EarlyCandidate[];
+  fetchedAt: string;
+}
 
 @Injectable()
 export class DiscoveryService {
@@ -201,6 +223,78 @@ export class DiscoveryService {
     }
 
     return { txs: [...seen.values()], truncated: missedBuckets > buckets / 2 };
+  }
+
+  /**
+   * Earliest buyers: walk the mint's signature index back toward launch, read the
+   * oldest `pages` x 100 txs, and rank buyers by their first buy. `reachedLaunch`
+   * is false when the walk hit its call cap, so a capped window is never mistaken
+   * for the real first block.
+   */
+  async early(mint: string, minSol: number, pages: number, maxIndexCalls: number): Promise<EarlyReport> {
+    const solPrice = await this.solPrices.lookup(await this.dexscreener.fetchSolPriceUsd());
+    const ordered = await this.helius.signatureIndex(mint, 0, maxIndexCalls); // newest → oldest
+    const reachedLaunch = ordered.length < maxIndexCalls * 1000;
+
+    // ordered is newest → oldest, so the oldest page p (0 = oldest 100) is the
+    // 100 sigs just older than the cursor at index len - (p+1)*100 - 1.
+    const seen = new Map<string, HeliusTx>();
+    for (let p = 0; p < pages; p++) {
+      const cursorIdx = ordered.length - (p + 1) * 100 - 1;
+      if (cursorIdx >= 0) {
+        for (const tx of await this.helius.fetchPageBefore(mint, ordered[cursorIdx].sig)) seen.set(tx.signature, tx);
+      } else {
+        // fewer than 100 sigs left at the newest end: fetch the newest page and keep only
+        // the sigs we have not read yet, so nothing is counted twice
+        const remaining = new Set(ordered.slice(0, Math.max(0, ordered.length - p * 100)).map((s) => s.sig));
+        if (remaining.size === 0) break;
+        for (const tx of (await this.helius.fetchHistory(mint, 1)).txs) {
+          if (remaining.has(tx.signature)) seen.set(tx.signature, tx);
+        }
+        break;
+      }
+    }
+    const txs = [...seen.values()];
+
+    const venues = await this.venueAddresses(mint);
+    const agg = new Map<string, { boughtSol: number; buyTxs: number; firstTs: number }>();
+    for (const tx of txs) {
+      for (const [buyer, spentSol] of this.buyersOf(tx, mint, solPrice)) {
+        if (spentSol < minSol || venues.has(buyer)) continue;
+        const entry = agg.get(buyer) ?? { boughtSol: 0, buyTxs: 0, firstTs: Number.MAX_SAFE_INTEGER };
+        entry.boughtSol += spentSol;
+        entry.buyTxs++;
+        entry.firstTs = Math.min(entry.firstTs, tx.timestamp);
+        agg.set(buyer, entry);
+      }
+    }
+
+    const ranked = [...agg.entries()].sort((a, b) => a[1].firstTs - b[1].firstTs).slice(0, EARLY_MAX_CANDIDATES);
+    const known = await this.prisma.wallet.findMany({
+      where: { address: { in: ranked.map(([address]) => address) } },
+      select: { address: true },
+    });
+    const inRoster = new Set(known.map((w) => w.address));
+    const times = txs.map((t) => t.timestamp).filter(Boolean);
+
+    return {
+      mint,
+      minSol,
+      pages,
+      scannedSigs: ordered.length,
+      scannedTxs: txs.length,
+      reachedLaunch,
+      launchSeenAt: times.length ? new Date(Math.min(...times) * 1000).toISOString() : null,
+      candidates: ranked.map(([address, e], i) => ({
+        rank: i + 1,
+        address,
+        firstBuyAt: new Date(e.firstTs * 1000).toISOString(),
+        boughtSol: Math.round(e.boughtSol * 100) / 100,
+        buyTxs: e.buyTxs,
+        inRoster: inRoster.has(address),
+      })),
+      fetchedAt: new Date().toISOString(),
+    };
   }
 
   /** Per tx: accounts that received the mint -> how much of their own quote they paid. */

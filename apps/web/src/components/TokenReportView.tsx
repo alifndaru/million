@@ -3,17 +3,17 @@ import { Addr } from './Addr';
 import { fmtAgo } from '../lib/format';
 
 export const STATUS_STYLE: Record<CheckStatus, { label: string; text: string; border: string }> = {
-  pass: { label: 'PASS', text: 'text-profit', border: 'border-profit' },
-  warn: { label: 'WARN', text: 'text-warn', border: 'border-warn' },
-  fail: { label: 'FAIL', text: 'text-loss', border: 'border-loss' },
+  pass: { label: 'LOLOS', text: 'text-profit', border: 'border-profit' },
+  warn: { label: 'WASPADA', text: 'text-warn', border: 'border-warn' },
+  fail: { label: 'GAGAL', text: 'text-loss', border: 'border-loss' },
   unknown: { label: '?', text: 'text-dim', border: 'border-line' },
 };
 
 const VERDICT_COPY: Record<CheckStatus, string> = {
-  pass: 'No red flags on the automated checks. Not a guarantee — bundler/sniper analysis is still to come.',
-  warn: 'Tradeable but with caveats — read every warning before sizing anything.',
-  fail: 'At least one critical check failed. The failsafes say no.',
-  unknown: 'Not enough data to judge — sources unreachable or token too obscure.',
+  pass: 'Tidak ada red flag dari cek otomatis. Bukan jaminan — analisis bundler/sniper masih diperlukan.',
+  warn: 'Bisa di-trade tapi ada catatan — baca semua peringatan sebelum masuk.',
+  fail: 'Minimal satu cek kritis gagal. Tidak direkomendasikan.',
+  unknown: 'Data tidak cukup — sumber tidak bisa diakses atau token terlalu tidak dikenal.',
 };
 
 const fmtUsd = (n: number | null) => (n === null ? '—' : `$${Math.round(n).toLocaleString('en-US')}`);

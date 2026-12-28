@@ -11,12 +11,12 @@ export function TokenDetail() {
   const { data, isLoading, error } = useTokenDetail(mint);
   const check = useCheckToken();
 
-  if (isLoading) return <p className="text-dim text-sm">Loading…</p>;
+  if (isLoading) return <p className="text-dim text-sm">Memuat…</p>;
   if (error || !data) {
     return (
       <div className="panel p-6 max-w-xl">
-        <p className="text-loss text-sm">{error?.message ?? 'Token not found.'}</p>
-        <Link to="/tokens" className="text-neon text-sm hover:underline mt-2 inline-block">← back to tokens</Link>
+        <p className="text-loss text-sm">{error?.message ?? 'Token tidak ditemukan.'}</p>
+        <Link to="/tokens" className="text-neon text-sm hover:underline mt-2 inline-block">← kembali ke daftar token</Link>
       </div>
     );
   }
@@ -27,7 +27,7 @@ export function TokenDetail() {
     <div className="flex flex-col gap-6">
       <div className="flex items-start justify-between gap-4 flex-wrap">
         <div>
-          <Link to="/tokens" className="text-xs text-dim hover:text-ink">← tokens</Link>
+          <Link to="/tokens" className="text-xs text-dim hover:text-ink">← daftar token</Link>
           <h1 className="text-xl font-bold text-bright tracking-wide mt-1">
             {token.symbol ?? truncAddr(token.mint)}
             {token.name && <span className="text-dim font-normal text-base ml-2">{token.name}</span>}
@@ -36,14 +36,14 @@ export function TokenDetail() {
           <div className="mt-1 flex gap-3 text-xs">
             <a href={classicUrl('token', token.mint)} target="_blank" rel="noopener noreferrer" className="text-dim hover:text-neon">DexScreener ↗</a>
             <a href={`https://solscan.io/token/${token.mint}`} target="_blank" rel="noopener noreferrer" className="text-dim hover:text-neon">Solscan ↗</a>
-            <Link to="/discover" search={{ mint: token.mint }} className="text-neon hover:underline">find whales →</Link>
+            <Link to="/discover" search={{ mint: token.mint }} className="text-neon hover:underline">cari whale →</Link>
           </div>
         </div>
         <div className="text-right">
           <button className="btn" disabled={check.isPending} onClick={() => check.mutate(mint)}>
-            {check.isPending ? 'Running gauntlet…' : report ? 'Re-check' : 'Check'}
+            {check.isPending ? 'Mengecek…' : report ? 'Cek ulang' : 'Cek'}
           </button>
-          <div className="text-xs text-dim mt-2" title={token.lastCheckedAt ?? ''}>last check {fmtAgo(token.lastCheckedAt)}</div>
+          <div className="text-xs text-dim mt-2" title={token.lastCheckedAt ?? ''}>terakhir dicek {fmtAgo(token.lastCheckedAt)}</div>
         </div>
       </div>
       {check.error && <p className="text-xs text-loss">{check.error.message}</p>}
@@ -53,12 +53,12 @@ export function TokenDetail() {
       ) : (
         <div className="panel p-8 text-center">
           {check.isPending ? (
-            <p className="text-sm text-dim">Running the gauntlet…</p>
+            <p className="text-sm text-dim">Menjalankan pengecekan…</p>
           ) : (
             <>
-              <div className="text-bright font-semibold">Not checked yet</div>
-              <p className="text-sm text-dim mt-2 mb-4">Run the gauntlet — authorities, liquidity, LP lock, holders, deployer, on-chain sell simulation.</p>
-              <button className="btn" onClick={() => check.mutate(mint)}>Run the gauntlet</button>
+              <div className="text-bright font-semibold">Belum dicek</div>
+              <p className="text-sm text-dim mt-2 mb-4">Jalankan pengecekan — authority, likuiditas, LP lock, holder, deployer, simulasi jual on-chain.</p>
+              <button className="btn" onClick={() => check.mutate(mint)}>Jalankan pengecekan</button>
             </>
           )}
         </div>
@@ -67,7 +67,7 @@ export function TokenDetail() {
       <DecisionLog mint={mint} />
 
       <div className="grid md:grid-cols-2 gap-4">
-        <IntelTable title={`Roster holders · ${intel.holders.length}`} empty="No subscribed wallet holds this.">
+        <IntelTable title={`Pemilik dari daftar · ${intel.holders.length}`} empty="Tidak ada wallet yang di-subscribe memegang ini.">
           {intel.holders.map((h) => (
             <tr key={h.address} className="border-t border-line hover:bg-deck2">
               <td className="pl-4 pr-0 py-2 w-8">
@@ -78,7 +78,7 @@ export function TokenDetail() {
             </tr>
           ))}
         </IntelTable>
-        <IntelTable title={`Roster traders · ${intel.traders.length}`} empty="No round trip in this token has been watched closing yet.">
+        <IntelTable title={`Trader dari daftar · ${intel.traders.length}`} empty="Belum ada trade selesai yang tercatat untuk token ini.">
           {intel.traders.map((t) => (
             <tr key={t.address} className="border-t border-line hover:bg-deck2">
               <td className="pl-4 pr-0 py-2 w-8">

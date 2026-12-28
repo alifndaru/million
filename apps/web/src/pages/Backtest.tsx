@@ -16,9 +16,9 @@ export function Backtest() {
         <div className="max-w-2xl">
           <h1 className="text-xl font-bold text-bright tracking-wide">Backtest</h1>
           <p className="text-sm text-dim mt-1">
-            Real whale entries replayed against minute candles, scoring exit rules against each other. Built to settle
-            exit questions with data instead of intuition — with 38% of the roster's profit sitting in the top 1% of
-            trades, a rule that clips tails looks prudent while quietly destroying the strategy.
+            Entry whale asli di-replay dengan candle per menit, menilai aturan exit satu sama lain. Dibuat untuk menjawab
+            pertanyaan exit dengan data, bukan intuisi — dengan 38% profit dari 1% trade teratas, aturan yang memotong
+            tail terlihat bijak tapi diam-diam menghancurkan strategi.
           </p>
         </div>
         <span className="flex items-center gap-2">
@@ -32,40 +32,40 @@ export function Backtest() {
             className="w-20 text-right"
           />
           <button className="btn" disabled={running || run.isPending} onClick={() => run.mutate({ sample })}>
-            {running ? `Replaying ${data?.done ?? 0}/${data?.total ?? 0}…` : 'Fetch + replay'}
+            {running ? `Replay ${data?.done ?? 0}/${data?.total ?? 0}…` : 'Ambil + replay'}
           </button>
-          <button className="btn" disabled={tune.isPending} onClick={() => tune.mutate()} title="Tries every combination on a grid of round values, using cached paths.">
-            {tune.isPending ? 'Searching…' : 'Tune parameters'}
+          <button className="btn" disabled={tune.isPending} onClick={() => tune.mutate()} title="Coba setiap kombinasi parameter dengan nilai bulat, pakai path yang sudah di-cache.">
+            {tune.isPending ? 'Mencari…' : 'Tune parameter'}
           </button>
         </span>
       </div>
 
       {!r ? (
         <div className="panel p-8 text-center">
-          <div className="text-bright font-semibold">{running ? 'Replaying…' : 'No run yet'}</div>
+          <div className="text-bright font-semibold">{running ? 'Sedang replay…' : 'Belum ada run'}</div>
           <p className="text-sm text-dim mt-2">
             {running
-              ? 'GeckoTerminal rate limits candle fetches, so a run takes a few minutes.'
-              : 'Pick a sample size and run it. Entries come from the roster’s own history, not our fired signals — thousands of moments we could have copied.'}
+              ? 'GeckoTerminal membatasi rate fetch candle, jadi run butuh beberapa menit.'
+              : 'Pilih ukuran sampel dan jalankan. Entry berasal dari history roster, bukan sinyal kita — ribuan momen yang bisa kita copy.'}
           </p>
         </div>
       ) : (
         <div className="panel">
           <div className="px-4 pt-4 pb-2 eyebrow">
-            Exit rules, ranked
-            <Info text="Each rule replayed on the same entries, so differences come from the rule. Check the median too: one big winner can hide many losers." />
+            Aturan exit, diurutkan
+            <Info text="Setiap aturan di-replay pada entry yang sama, jadi perbedaan berasal dari aturan. Cek median juga: satu winner besar bisa menyembunyikan banyak loser." />
             <span className="normal-case tracking-normal text-dim"> · {r.replayed} of {r.sampled} entries had candle data</span>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-sm font-mono">
               <thead>
                 <tr className="text-left text-dim text-xs">
-                  <th className="px-4 py-2 font-normal">exit rule</th>
-                  <th className="px-4 py-2 font-normal text-right">avg</th>
-                  <th className="px-4 py-2 font-normal text-right">median</th>
-                  <th className="px-4 py-2 font-normal text-right">win rate</th>
-                  <th className="px-4 py-2 font-normal text-right">best</th>
-                  <th className="px-4 py-2 font-normal text-right">worst</th>
+                  <th className="px-4 py-2 font-normal">Aturan Exit</th>
+                  <th className="px-4 py-2 font-normal text-right">Rata-rata</th>
+                  <th className="px-4 py-2 font-normal text-right">Median</th>
+                  <th className="px-4 py-2 font-normal text-right">Win Rate</th>
+                  <th className="px-4 py-2 font-normal text-right">Terbaik</th>
+                  <th className="px-4 py-2 font-normal text-right">Terburuk</th>
                 </tr>
               </thead>
               <tbody>

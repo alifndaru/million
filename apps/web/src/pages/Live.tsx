@@ -33,26 +33,26 @@ export function Live() {
     <div className="flex flex-col gap-6">
       <div className="flex items-start justify-between gap-6">
         <div className="flex-1 min-w-0 max-w-xl">
-          <h1 className="text-xl font-bold text-bright tracking-wide">Live</h1>
+          <h1 className="text-xl font-bold text-bright tracking-wide">Live Feed</h1>
           <p className="text-sm text-dim mt-1">
-            Every swap from subscribed wallets, seconds after it lands on-chain. Sub wallets from their detail page —
-            up to {status?.maxSubscriptions ?? 25} on the current plan.
+            Semua transaksi dari wallet yang di-subscribe, detik setelah masuk blockchain.
+            Subscribe wallet dari halaman detailnya — maksimal {status?.maxSubscriptions ?? 25} wallet.
           </p>
         </div>
         <div className="text-right shrink-0 text-xs font-mono">
           <div className={`font-bold ${status?.connected ? 'text-profit' : 'text-loss'}`}>
-            {status?.connected ? '● FEED CONNECTED' : '○ FEED DOWN'}
+            {status?.connected ? '● FEED TERHUBUNG' : '○ FEED MATI'}
           </div>
           <div className="text-dim mt-1">
-            {status?.activeSubscriptions ?? 0}/{status?.subscribedWallets ?? 0} wallets streaming
+            {status?.activeSubscriptions ?? 0}/{status?.subscribedWallets ?? 0} wallet streaming
           </div>
-          <div className="text-dim">{status?.eventsToday ?? 0} events today</div>
+          <div className="text-dim">{status?.eventsToday ?? 0} event hari ini</div>
         </div>
       </div>
 
       {emitters.length > 0 && (
         <div className="panel">
-          <div className="px-4 pt-4 pb-2 eyebrow">Top emitters · last 15 min · spam is a signal too</div>
+          <div className="px-4 pt-4 pb-2 eyebrow">Paling aktif · 15 menit terakhir</div>
           <div className="overflow-x-auto">
             <table className="w-full text-sm font-mono">
               <tbody>
@@ -63,13 +63,13 @@ export function Live() {
                     </td>
                     <td className="px-4 py-2 text-ink">{e.label ?? truncAddr(e.wallet)}</td>
                     <td className="px-4 py-2 text-warn font-bold">{e.events} ev</td>
-                    <td className="px-4 py-2 text-dim">{e.medianHoldMinutes !== null ? `hold ${e.medianHoldMinutes}m` : 'unanalyzed'}</td>
+                    <td className="px-4 py-2 text-dim">{e.medianHoldMinutes !== null ? `hold ${e.medianHoldMinutes}m` : 'belum dianalisis'}</td>
                     <td className="px-4 py-2">
                       <span className="flex gap-1">{(e.flags ?? []).map((f) => <FlagChip key={f} flag={f as import('@million/shared').WalletFlag} />)}</span>
                     </td>
                     <td className="px-4 py-2 text-right">
                       {e.subscribed && (
-                        <button className="text-xs text-dim hover:text-loss" title="Unsubscribe — stop this wallet flooding the feed" onClick={() => setSubscribed.mutate({ address: e.wallet, subscribed: false })}>
+                        <button className="text-xs text-dim hover:text-loss" title="Berhenti subscribe — hentikan wallet ini membanjiri feed" onClick={() => setSubscribed.mutate({ address: e.wallet, subscribed: false })}>
                           unsub ✕
                         </button>
                       )}
@@ -84,11 +84,11 @@ export function Live() {
 
       <div className="panel">
         <div className="px-4 pt-4 pb-2 flex items-center justify-between gap-4 flex-wrap">
-          <span className="eyebrow">Events · newest first</span>
+          <span className="eyebrow">Event · terbaru dulu</span>
           <span className="flex items-center gap-4 text-xs font-mono">
             <label className="flex items-center gap-1.5 text-dim cursor-pointer">
               <input type="checkbox" checked={buysOnly} onChange={(e) => setBuysOnly(e.target.checked)} />
-              buys only
+              hanya beli
             </label>
             <label className="flex items-center gap-1.5 text-dim">
               ≥
@@ -100,17 +100,17 @@ export function Live() {
         </div>
         {events.length === 0 ? (
           <p className="px-4 pb-4 text-sm text-dim">
-            Nothing yet. Sub a wallet (its detail page → Sub) and events appear here as they trade.
+            Belum ada. Subscribe wallet (halaman detail → Sub) dan event akan muncul saat mereka trade.
           </p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm font-mono">
               <thead>
                 <tr className="text-left text-dim text-xs">
-                  <th className="px-4 py-2 font-normal">when</th>
-                  <th className="px-4 py-2 font-normal">wallet</th>
-                  <th className="px-4 py-2 font-normal">action</th>
-                  <th className="px-4 py-2 font-normal">token</th>
+                  <th className="px-4 py-2 font-normal">Waktu</th>
+                  <th className="px-4 py-2 font-normal">Wallet</th>
+                  <th className="px-4 py-2 font-normal">Aksi</th>
+                  <th className="px-4 py-2 font-normal">Token</th>
                   <th className="px-4 py-2 font-normal text-right">SOL</th>
                   <th className="px-4 py-2 font-normal text-right">USD</th>
                   <th className="px-4 py-2 font-normal">tx</th>

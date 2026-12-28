@@ -8,17 +8,17 @@ import { fmtAgo } from '../lib/format';
 const SOL_ADDR = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
 
 const STATUS_STYLE: Record<CheckStatus, { label: string; text: string; border: string }> = {
-  pass: { label: 'PASS', text: 'text-profit', border: 'border-profit' },
-  warn: { label: 'WARN', text: 'text-warn', border: 'border-warn' },
-  fail: { label: 'FAIL', text: 'text-loss', border: 'border-loss' },
+  pass: { label: 'LOLOS', text: 'text-profit', border: 'border-profit' },
+  warn: { label: 'WASPADA', text: 'text-warn', border: 'border-warn' },
+  fail: { label: 'GAGAL', text: 'text-loss', border: 'border-loss' },
   unknown: { label: '?', text: 'text-dim', border: 'border-line' },
 };
 
 const VERDICT_COPY: Record<CheckStatus, string> = {
-  pass: 'No red flags on the automated checks. Not a guarantee — the custom system (bundlers, deployer history) is still to come.',
-  warn: 'Tradeable but with caveats — read every warning before sizing anything.',
-  fail: 'At least one critical check failed. The failsafes say no.',
-  unknown: 'Not enough data to judge — sources unreachable or token too obscure.',
+  pass: 'Tidak ada red flag dari cek otomatis. Bukan jaminan — sistem custom (bundler, history deployer) masih diperlukan.',
+  warn: 'Bisa di-trade tapi ada catatan — baca semua peringatan sebelum masuk.',
+  fail: 'Minimal satu cek kritis gagal. Tidak direkomendasikan.',
+  unknown: 'Data tidak cukup — sumber tidak bisa diakses atau token terlalu tidak dikenal.',
 };
 
 const fmtUsd = (n: number | null) => (n === null ? '—' : `$${Math.round(n).toLocaleString('en-US')}`);
@@ -34,7 +34,7 @@ export function TokenCheck() {
   const submit = () => {
     const candidate = input.trim();
     if (!SOL_ADDR.test(candidate)) {
-      setInputError('That is not a valid Solana mint address.');
+      setInputError('Alamat Solana tidak valid.');
       return;
     }
     setInputError(null);
@@ -44,16 +44,16 @@ export function TokenCheck() {
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h1 className="text-xl font-bold text-bright tracking-wide">Token check</h1>
+        <h1 className="text-xl font-bold text-bright tracking-wide">Cek Token</h1>
         <p className="text-sm text-dim mt-1">
-          Paste a mint, get a verdict. Thresholds come from the <Link to="/rules" className="text-neon hover:underline">trading rules</Link>.
+          Paste alamat token, dapat hasil. Threshold dari <Link to="/rules" className="text-neon hover:underline">aturan trading</Link>.
         </p>
       </div>
 
       <div className="panel p-4 flex flex-col gap-3">
         <div className="flex gap-3">
           <input
-            placeholder="token mint address"
+            placeholder="alamat token"
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && submit()}

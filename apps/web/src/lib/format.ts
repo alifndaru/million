@@ -24,15 +24,25 @@ export function fmtDate(iso: string | null): string {
   return new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 }
 
-/** Relative time: "3m ago", "2h ago", "5d ago". Falls back to '—' for null. */
+/** Tanggal + jam dalam UTC, mis. "25 Dec 14:30". UTC supaya konsisten dengan tool CLI. */
+export function fmtDateTime(iso: string | null): string {
+  if (!iso) return '—';
+  const d = new Date(iso);
+  const month = d.toLocaleDateString('en-US', { month: 'short', timeZone: 'UTC' });
+  const hh = String(d.getUTCHours()).padStart(2, '0');
+  const mm = String(d.getUTCMinutes()).padStart(2, '0');
+  return `${d.getUTCDate()} ${month} ${hh}:${mm}`;
+}
+
+/** Relative time: "3m lalu", "2j lalu", "5h lalu". Falls back to '—' for null. */
 export function fmtAgo(iso: string | null): string {
   if (!iso) return '—';
   const seconds = Math.max(0, (Date.now() - new Date(iso).getTime()) / 1000);
-  if (seconds < 60) return 'just now';
-  if (seconds < 3600) return `${Math.floor(seconds / 60)}m ago`;
-  if (seconds < 86400) return `${Math.floor(seconds / 3600)}h ago`;
-  if (seconds < 86400 * 30) return `${Math.floor(seconds / 86400)}d ago`;
-  return `${Math.floor(seconds / (86400 * 30))}mo ago`;
+  if (seconds < 60) return 'baru saja';
+  if (seconds < 3600) return `${Math.floor(seconds / 60)}m lalu`;
+  if (seconds < 86400) return `${Math.floor(seconds / 3600)}j lalu`;
+  if (seconds < 86400 * 30) return `${Math.floor(seconds / 86400)}h lalu`;
+  return `${Math.floor(seconds / (86400 * 30))}bln lalu`;
 }
 
 /** Total realized PnL in SOL terms (usd legs converted at analysis-time price; falls back for old analyses). */
@@ -44,4 +54,3 @@ export function fmtAgo(iso: string | null): string {
 export function observedPnlSol(w: { observed?: { realizedSol: number } } | null | undefined): number | null {
   return w?.observed ? w.observed.realizedSol : null;
 }
-

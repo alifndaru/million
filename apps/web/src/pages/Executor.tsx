@@ -10,7 +10,7 @@ import { useTableSort, type SortColumn } from '../lib/useTableSort';
 import { SortHeader } from '../components/SortHeader';
 import { Pagination } from '../components/Pagination';
 
-const REASON_LABEL: Record<string, string> = { tp: 'take profit', sl: 'stop loss', timeout: 'timeout', manual: 'manual', dead: 'pool died', mirror: 'mirrored exit', trail: 'trailing stop' };
+const REASON_LABEL: Record<string, string> = { tp: 'ambil profit', sl: 'stop loss', timeout: 'timeout', manual: 'manual', dead: 'pool mati', mirror: 'ikut keluar', trail: 'trailing stop' };
 
 export function Executor() {
   const { data } = useTrading();
@@ -25,25 +25,25 @@ export function Executor() {
         <div className="flex-1 min-w-0 max-w-xl">
           <h1 className="text-xl font-bold text-bright tracking-wide">Trading</h1>
           <p className="text-sm text-dim mt-1">
-            Every opportunity becomes a {s?.mode ?? 'paper'} position: entry at market + slippage, exits by TP / SL /
-            timeout. The expectancy number below is what unlocks (or forbids) live auto-trade.
+            Setiap peluang menjadi posisi {s?.mode ?? 'paper'}: entry di harga pasar + slippage, keluar via TP / SL /
+            timeout. Angka expectancy di bawah menentukan apakah live auto-trade boleh aktif.
           </p>
         </div>
         <span className="text-pulse font-bold tracking-widest text-xs font-mono shrink-0 mt-1">
-          {(s?.mode ?? 'paper').toUpperCase()} MODE
+          MODE {(s?.mode ?? 'paper').toUpperCase()}
         </span>
       </div>
 
       {halt?.halted && (
         <div className="panel p-4 border border-loss flex items-center justify-between gap-4">
           <div>
-            <div className="text-loss font-bold tracking-widest text-xs font-mono">CIRCUIT BREAKER — TRADING HALTED</div>
+            <div className="text-loss font-bold tracking-widest text-xs font-mono">CIRCUIT BREAKER — TRADING BERHENTI</div>
             <p className="text-sm text-dim mt-1">
-              {halt.reason}. No new positions open until you resume; open positions keep their exits.
+              {halt.reason}. Tidak ada posisi baru sampai dilanjutkan; posisi terbuka tetap punya exit.
             </p>
           </div>
           <button className="btn shrink-0" onClick={() => resume.mutate()} disabled={resume.isPending}>
-            Resume trading
+            Lanjutkan trading
           </button>
         </div>
       )}
@@ -52,14 +52,14 @@ export function Executor() {
 
       {(data?.open.length ?? 0) === 0 && (data?.closed.length ?? 0) === 0 && (
         <div className="panel p-10 text-center">
-          <div className="text-bright font-semibold text-lg">The book is empty</div>
+          <div className="text-bright font-semibold text-lg">Belum ada posisi</div>
           <p className="text-sm text-dim mt-2 mb-5 max-w-md mx-auto">
-            Positions open themselves when a subscribed whale enters something that clears the gauntlet.
-            More subs, more signal.
+            Posisi terbuka otomatis saat wallet yang di-subscribe masuk ke token yang lolos pengecekan.
+            Makin banyak subscribe, makin banyak sinyal.
           </p>
           <span className="flex items-center justify-center gap-3">
-            <Link to="/wallets" className="btn inline-block">Sub wallets</Link>
-            <Link to="/opportunities" className="text-neon text-sm hover:underline">tune the gates →</Link>
+            <Link to="/wallets" className="btn inline-block">Subscribe wallet</Link>
+            <Link to="/opportunities" className="text-neon text-sm hover:underline">atur filter →</Link>
           </span>
         </div>
       )}
@@ -67,7 +67,7 @@ export function Executor() {
       <PositionsTable
         title={`Open · ${data?.open.length ?? 0}`}
         rows={data?.open ?? []}
-        empty="No open positions — they open automatically when opportunities fire."
+        empty="Belum ada posisi terbuka — otomatis terbuka saat ada peluang."
         onClose={(id) => close.mutate(id)}
         closing={close.isPending}
       />
@@ -76,7 +76,7 @@ export function Executor() {
       <PositionsTable
         title={`Closed · ${data?.closed.length ?? 0}`}
         rows={data?.closed ?? []}
-        empty="Nothing closed yet — expectancy appears here as trades resolve."
+        empty="Belum ada posisi ditutup — expectancy muncul saat trade selesai."
       />
 
       <p className="text-xs text-dim">
@@ -223,4 +223,3 @@ function ShadowPanel() {
     </div>
   );
 }
-

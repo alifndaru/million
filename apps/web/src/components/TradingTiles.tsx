@@ -8,28 +8,28 @@ export function TradingTiles({ stats, open }: { stats: TradingStats; open: Paper
   return (
     // flex, not a rigid grid: every tile keeps its content on one line and the row shares leftover width
     <div className="flex flex-wrap gap-4 *:flex-1 *:basis-40 *:whitespace-nowrap">
-      <StatTile label="Open" value={String(stats.openCount)} sub={`${deployed.toFixed(1)} ◎ deployed`} />
+      <StatTile label="Posisi Aktif" value={String(stats.openCount)} sub={`${deployed.toFixed(1)} ◎ dipakai`} />
       <StatTile
-        label="Open PnL"
+        label="PnL Terbuka"
         value={open.length ? `${openPnl > 0 ? '+' : ''}${openPnl} ◎` : '—'}
-        sub="unrealized, mark to market"
+        sub="belum direalisasi"
         tone={openPnl > 0 ? 'profit' : openPnl < 0 ? 'loss' : 'default'}
       />
       <StatTile
-        label="Realized PnL"
+        label="PnL Realisasi"
         value={`${stats.totalPnlSol > 0 ? '+' : ''}${stats.totalPnlSol} ◎`}
-        sub={`${stats.closedCount} closed`}
+        sub={`${stats.closedCount} ditutup`}
         tone={stats.totalPnlSol > 0 ? 'profit' : stats.totalPnlSol < 0 ? 'loss' : 'default'}
       />
       <StatTile
         label="Expectancy / trade"
         value={stats.expectancySolPerTrade != null ? `${stats.expectancySolPerTrade > 0 ? '+' : ''}${stats.expectancySolPerTrade} ◎` : '—'}
-        sub="the number that unlocks live"
+        sub="penentu boleh live trading"
         tone={stats.expectancySolPerTrade != null ? (stats.expectancySolPerTrade > 0 ? 'profit' : 'loss') : 'default'}
-        hint="Realized PnL divided by closed trades. Judge it over weeks of trades, not a few days."
+        hint="PnL realisasi dibagi jumlah trade. Nilai setelah beberapa minggu, bukan beberapa hari."
       />
-      <StatTile label="Win rate" value={stats.winRate != null ? `${Math.round(stats.winRate * 100)}%` : '—'} sub={`${stats.wins} wins`} />
-      <StatTile label="Avg trade" value={stats.avgPnlPct != null ? `${stats.avgPnlPct > 0 ? '+' : ''}${stats.avgPnlPct}%` : '—'} sub="mean closed PnL %" />
+      <StatTile label="Win Rate" value={stats.winRate != null ? `${Math.round(stats.winRate * 100)}%` : '—'} sub={`${stats.wins} menang`} />
+      <StatTile label="Rata-rata Trade" value={stats.avgPnlPct != null ? `${stats.avgPnlPct > 0 ? '+' : ''}${stats.avgPnlPct}%` : '—'} sub="rata-rata PnL %" />
     </div>
   );
 }

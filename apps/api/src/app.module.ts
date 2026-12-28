@@ -16,8 +16,9 @@ import { DecisionLogModule } from './common/decision-log';
 import { SolPriceModule } from './analysis/sol-price';
 import { CopyabilityModule } from './copyability/copyability.module';
 import { BacktestModule } from './backtest/backtest.module';
+import { AuthModule } from './auth/auth.module';
 
 @Module({
-  imports: [ConfigModule.forRoot({ isGlobal: true }), EventsBusModule, DecisionLogModule, SolPriceModule, WalletsModule, ScreenerModule, RecommendationsModule, FundingModule, DiscoveryModule, GemsModule, TokensModule, CrawlerModule, LiveModule, OpportunitiesModule, TradingModule, CopyabilityModule, BacktestModule],
+  imports: [ConfigModule.forRoot({ isGlobal: true }), AuthModule, EventsBusModule, DecisionLogModule, SolPriceModule, WalletsModule, ScreenerModule, RecommendationsModule, FundingModule, DiscoveryModule, GemsModule, TokensModule, CrawlerModule, LiveModule, OpportunitiesModule, TradingModule, CopyabilityModule, BacktestModule],
 })
 export class AppModule {}

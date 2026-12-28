@@ -3,9 +3,18 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { BacktestResult, BacktestTuneResult, HoldBand, ConvictionCohortRow, CopyabilityJobStatus, RosterFlows, CopyabilityWalletRow, FamousTokens, ShadowGuardStat, TradingHalt, WalletImport, WalletRecord } from '@million/shared';
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  // Include auth header if stored
+  const authToken = localStorage.getItem('million_auth');
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json',
+    ...(authToken ? { 'X-Auth-Token': authToken } : {}),
+    ...(init?.headers as Record<string, string> || {}),
+  };
+
   const res = await fetch(`/api${path}`, {
-    headers: { 'Content-Type': 'application/json' },
     ...init,
+    headers,
+    credentials: 'include',
   });
   if (!res.ok) {
     const body = await res.json().catch(() => null);
@@ -146,6 +155,38 @@ export interface DiscoveryParams {
 /** Runs only when params are set by an explicit Scan — knob changes never auto-fire a scan.
  * Results cache for 30 min and the fetch survives navigation, so a scan keeps
  * working while you browse and is still there when you come back. */
+export interface EarlyCandidate {
+  rank: number;
+  address: string;
+  firstBuyAt: string;
+  boughtSol: number;
+  buyTxs: number;
+  inRoster: boolean;
+}
+
+export interface EarlyReport {
+  mint: string;
+  minSol: number;
+  pages: number;
+  scannedSigs: number;
+  scannedTxs: number;
+  reachedLaunch: boolean;
+  launchSeenAt: string | null;
+  candidates: EarlyCandidate[];
+  fetchedAt: string;
+}
+
+export function useEarlyBuyers(mint: string | null, minSol: number, pages: number) {
+  return useQuery({
+    queryKey: ['discovery-early', mint, minSol, pages],
+    queryFn: () => request<EarlyReport>(`/discovery/token/${mint}/early?minSol=${minSol}&pages=${pages}`),
+    enabled: mint !== null,
+    staleTime: 30 * 60_000,
+    gcTime: 60 * 60_000,
+    retry: 0,
+  });
+}
+
 export function useDiscovery(params: DiscoveryParams | null) {
   return useQuery({
     queryKey: ['discovery', params],

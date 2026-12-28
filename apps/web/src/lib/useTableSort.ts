@@ -21,6 +21,11 @@ export function useTableSort<T>(rows: T[], columns: SortColumn<T>[], initialKey?
     setDir((d) => (d === 'desc' ? 'asc' : 'desc'));
   };
 
+  const setSort = (key: string, nextDir: SortDir) => {
+    setSortKey(key);
+    setDir(nextDir);
+  };
+
   const sorted = useMemo(() => {
     if (!sortKey) return rows;
     const col = columns.find((c) => c.key === sortKey);
@@ -37,5 +42,5 @@ export function useTableSort<T>(rows: T[], columns: SortColumn<T>[], initialKey?
     });
   }, [rows, columns, sortKey, dir]);
 
-  return { sortKey, dir, toggle, sorted };
+  return { sortKey, dir, toggle, setSort, sorted };
 }

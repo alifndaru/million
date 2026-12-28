@@ -47,7 +47,7 @@ export function Tokens() {
     setParseError(null);
     const mints = [...new Set(raw.match(SOL_ADDR_G) ?? [])];
     if (!mints.length) {
-      setParseError('No Solana addresses found in that input.');
+      setParseError('Tidak ditemukan alamat Solana yang valid.');
       return;
     }
     importTokens.mutate({ mints, source: source || undefined }, { onSuccess: () => setRaw('') });
@@ -72,29 +72,29 @@ export function Tokens() {
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h1 className="text-xl font-bold text-bright tracking-wide">Tokens</h1>
+        <h1 className="text-xl font-bold text-bright tracking-wide">Daftar Token</h1>
         <p className="text-sm text-dim mt-1">
-          Every token the system knows: imported, checked, or seen in any wallet's analysis.
+          Semua token yang diketahui sistem: diimport, dicek, atau terlihat di analisis wallet.
         </p>
       </div>
 
       <div className="panel p-4 flex flex-col gap-3">
-        <span className="eyebrow">Import</span>
+        <span className="eyebrow">Import Token</span>
         <textarea
           rows={3}
-          placeholder="Paste mints — JSON, list, or free text all work"
+          placeholder="Paste alamat token — JSON, list, atau teks bebas"
           value={raw}
           onChange={(e) => setRaw(e.target.value)}
           className="w-full resize-y"
         />
         <div className="flex flex-wrap items-center gap-3">
-          <input placeholder="source tag" value={source} onChange={(e) => setSource(e.target.value)} className="w-56" />
+          <input placeholder="label sumber" value={source} onChange={(e) => setSource(e.target.value)} className="w-56" />
           <button className="btn" disabled={!raw.trim() || importTokens.isPending} onClick={doImport}>
-            {importTokens.isPending ? 'Importing…' : 'Import'}
+            {importTokens.isPending ? 'Mengimport…' : 'Import'}
           </button>
           {importTokens.isSuccess && (
             <span className="text-xs text-profit">
-              Added {importTokens.data.imported}{importTokens.data.skipped ? `, ${importTokens.data.skipped} already tracked` : ''}.
+              Berhasil tambah {importTokens.data.imported}{importTokens.data.skipped ? `, ${importTokens.data.skipped} sudah ada` : ''}.
             </span>
           )}
         </div>
@@ -105,17 +105,17 @@ export function Tokens() {
 
       <div className="panel">
         <div className="px-4 pt-4 pb-2 flex items-center gap-4 flex-wrap">
-          <span className="eyebrow">Tokens · {filtered.length !== tokens.length ? `${filtered.length} / ${tokens.length}` : tokens.length}</span>
+          <span className="eyebrow">Daftar Token · {filtered.length !== tokens.length ? `${filtered.length} / ${tokens.length}` : tokens.length}</span>
           <MoversModal />
           <button
             className="btn py-1! px-2! text-[0.6rem]!"
             disabled={recheckJob.data?.running || startRecheck.isPending}
-            title="Re-run the token checks on every tracked token. Keeps going if you leave the page."
+            title="Jalankan ulang pengecekan semua token. Tetap berjalan meski halaman ditutup."
             onClick={() => startRecheck.mutate()}
           >
-            {recheckJob.data?.running ? `re-checking ${recheckJob.data.done}/${recheckJob.data.total}…` : 're-check all'}
+            {recheckJob.data?.running ? `mengecek ${recheckJob.data.done}/${recheckJob.data.total}…` : 'cek ulang semua'}
           </button>
-          <input placeholder="search symbol / mint" value={search} onChange={(e) => setSearch(e.target.value)} className="w-56 py-1! text-xs" />
+          <input placeholder="cari simbol / alamat" value={search} onChange={(e) => setSearch(e.target.value)} className="w-56 py-1! text-xs" />
           <label className="flex items-center gap-2 text-xs text-dim cursor-pointer">
             <input
               type="checkbox"
@@ -123,37 +123,37 @@ export function Tokens() {
               checked={trackedOnly}
               onChange={(e) => setTrackedOnly(e.target.checked)}
             />
-            tracked only
+            hanya yang di-track
           </label>
           {junkCount > 0 && (
             <button
               className="btn btn-danger py-1! px-2! text-[0.6rem]!"
               disabled={purgeJunk.isPending}
-              title="Remove checked tokens that failed or have no liquidity. Unchecked tokens stay."
+              title="Hapus token yang gagal cek atau tidak ada likuiditas."
               onClick={() => {
-                if (window.confirm(`Delete ${junkCount} junk token${junkCount === 1 ? '' : 's'} (failed check or dead liquidity)?`)) {
+                if (window.confirm(`Hapus ${junkCount} token sampah (gagal cek atau likuiditas mati)?`)) {
                   purgeJunk.mutate();
                 }
               }}
             >
-              {purgeJunk.isPending ? 'purging…' : `purge junk (${junkCount})`}
+              {purgeJunk.isPending ? 'menghapus…' : `hapus sampah (${junkCount})`}
             </button>
           )}
         </div>
         {filtered.length === 0 ? (
-          <p className="px-4 pb-4 text-sm text-dim">Nothing here yet — import above, run checks, or analyze wallets (their tokens land here automatically).</p>
+          <p className="px-4 pb-4 text-sm text-dim">Belum ada token — import di atas, jalankan cek, atau analisis wallet (token mereka otomatis muncul di sini).</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm font-mono">
               <thead>
                 <tr className="text-left text-dim text-xs">
                   <th className="pl-4 pr-0 py-2 w-8"></th>
-                  <SortHeader label="token" colKey="token" sortKey={sort.sortKey} dir={sort.dir} onToggle={sort.toggle} />
-                  <SortHeader label="verdict" colKey="verdict" sortKey={sort.sortKey} dir={sort.dir} onToggle={sort.toggle} />
-                  <SortHeader label="liq" colKey="liq" sortKey={sort.sortKey} dir={sort.dir} onToggle={sort.toggle} right />
-                  <SortHeader label="mcap" colKey="mcap" sortKey={sort.sortKey} dir={sort.dir} onToggle={sort.toggle} right />
-                  <SortHeader label="checked" colKey="checked" sortKey={sort.sortKey} dir={sort.dir} onToggle={sort.toggle} />
-                  <SortHeader label="source" colKey="source" sortKey={sort.sortKey} dir={sort.dir} onToggle={sort.toggle} />
+                  <SortHeader label="Token" colKey="token" sortKey={sort.sortKey} dir={sort.dir} onToggle={sort.toggle} />
+                  <SortHeader label="Status" colKey="verdict" sortKey={sort.sortKey} dir={sort.dir} onToggle={sort.toggle} />
+                  <SortHeader label="Likuiditas" colKey="liq" sortKey={sort.sortKey} dir={sort.dir} onToggle={sort.toggle} right />
+                  <SortHeader label="Market Cap" colKey="mcap" sortKey={sort.sortKey} dir={sort.dir} onToggle={sort.toggle} right />
+                  <SortHeader label="Dicek" colKey="checked" sortKey={sort.sortKey} dir={sort.dir} onToggle={sort.toggle} />
+                  <SortHeader label="Sumber" colKey="source" sortKey={sort.sortKey} dir={sort.dir} onToggle={sort.toggle} />
                   <th className="px-4 py-2 font-normal"></th>
                 </tr>
               </thead>
@@ -161,7 +161,7 @@ export function Tokens() {
                 {pag.rows.map((t) => (
                   <tr key={t.mint} className="border-t border-line hover:bg-deck2">
                     <td className="pl-4 pr-0 py-2">
-                      <Link to="/tokens/$mint" params={{ mint: t.mint }} title="Open token detail" className="text-dim hover:text-neon inline-flex">
+                      <Link to="/tokens/$mint" params={{ mint: t.mint }} title="Lihat detail token" className="text-dim hover:text-neon inline-flex">
                         <EyeIcon />
                       </Link>
                     </td>
@@ -181,13 +181,13 @@ export function Tokens() {
                     <td className="px-4 py-2 text-right text-dim">{fmtUsd(t.liquidityUsd)}</td>
                     <td className="px-4 py-2 text-right text-dim">{fmtUsd(t.marketCapUsd)}</td>
                     <td className="px-4 py-2 text-dim" title={t.lastCheckedAt ?? ''}>{fmtAgo(t.lastCheckedAt)}</td>
-                    <td className="px-4 py-2 text-dim text-xs">{t.tracked ? (t.source ?? 'tracked') : 'seen in analyses'}</td>
+                    <td className="px-4 py-2 text-dim text-xs">{t.tracked ? (t.source ?? 'di-track') : 'dari analisis'}</td>
                     <td className="px-4 py-2 text-right whitespace-nowrap">
                       <button className="btn mr-2 py-1! px-2! text-[0.6rem]!" disabled={checking === t.mint} onClick={() => runCheck(t.mint)}>
                         {checking === t.mint ? '…' : t.verdict ? 're-check' : 'check'}
                       </button>
                       {t.tracked && (
-                        <button className="text-xs text-dim hover:text-loss" title="Stop tracking" onClick={() => untrack.mutate(t.mint)}>✕</button>
+                        <button className="text-xs text-dim hover:text-loss" title="Berhenti track" onClick={() => untrack.mutate(t.mint)}>✕</button>
                       )}
                     </td>
                   </tr>
@@ -307,4 +307,3 @@ function FamousPanel() {
     </div>
   );
 }
-

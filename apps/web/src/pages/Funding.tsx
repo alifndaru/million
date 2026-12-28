@@ -52,7 +52,7 @@ export function Funding() {
   const submit = () => {
     const candidate = input.trim();
     if (!SOL_ADDR.test(candidate)) {
-      setInputError('That is not a valid Solana address.');
+      setInputError('Alamat Solana tidak valid.');
       return;
     }
     setInputError(null);
@@ -71,18 +71,17 @@ export function Funding() {
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h1 className="text-xl font-bold text-bright tracking-wide">Funding chains</h1>
+        <h1 className="text-xl font-bold text-bright tracking-wide">Sumber Dana</h1>
         <p className="text-sm text-dim mt-1">
-          A known whale funding a wallet is often the same actor on a new address. Top counterparties get a quick swap
-          analysis — a heuristic from their last 100 swaps, not a full read. Exchange deposit addresses can appear, so
-          judge before adding.
+          Whale yang mendanai wallet sering kali adalah aktor yang sama di alamat baru. Counterparty teratas dianalisis cepat
+          dari 100 swap terakhir. Alamat deposit exchange bisa muncul, jadi nilai dulu sebelum menambahkan.
         </p>
       </div>
 
       <div className="panel p-4 flex flex-col gap-3">
         <div className="flex gap-3 flex-wrap">
           <input
-            placeholder="wallet address"
+            placeholder="alamat wallet"
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && submit()}
@@ -100,15 +99,15 @@ export function Funding() {
             />
           </label>
           <button className="btn" disabled={!input.trim() || isFetching} onClick={submit}>
-            {isFetching ? 'Tracing…' : 'Trace'}
+            {isFetching ? 'Menelusuri…' : 'Telusuri'}
           </button>
         </div>
         {inputError && <p className="text-xs text-loss">{inputError}</p>}
         {error && <p className="text-xs text-loss">{error.message}</p>}
         {importWallets.isSuccess && (
           <p className="text-xs text-profit">
-            Added {importWallets.data.imported} wallet{importWallets.data.imported === 1 ? '' : 's'} to the roster
-            {importWallets.data.skipped ? ` (${importWallets.data.skipped} already there)` : ''}.
+            Berhasil tambah {importWallets.data.imported} wallet ke daftar
+            {importWallets.data.skipped ? ` (${importWallets.data.skipped} sudah ada)` : ''}.
           </p>
         )}
       </div>
@@ -116,13 +115,13 @@ export function Funding() {
       {report && !isFetching && (
         <>
           <FundingTable
-            title={`Funded by this wallet · ${outLinks.length}`}
-            hint="Possible new addresses of the same trader."
+            title={`Didanai oleh wallet ini · ${outLinks.length}`}
+            hint="Kemungkinan alamat baru dari trader yang sama."
             links={outLinks}
             action={
               addableOut.length > 1 ? (
                 <button className="btn py-1! px-2! text-[0.6rem]!" disabled={importWallets.isPending} onClick={() => addToRoster(addableOut)}>
-                  add all ({addableOut.length})
+                  tambah semua ({addableOut.length})
                 </button>
               ) : null
             }
@@ -131,8 +130,8 @@ export function Funding() {
             adding={importWallets.isPending}
           />
           <FundingTable
-            title={`Funded this wallet · ${inLinks.length}`}
-            hint="Who funds them, possibly their older address."
+            title={`Mendanai wallet ini · ${inLinks.length}`}
+            hint="Siapa yang mendanai, kemungkinan alamat lama mereka."
             links={inLinks}
             action={null}
             onAdd={(a) => addToRoster([a])}

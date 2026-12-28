@@ -33,9 +33,9 @@ export function Copyability() {
         <div>
           <h1 className="text-xl font-bold text-bright tracking-wide">Copyability</h1>
           <p className="text-sm text-dim mt-1 max-w-2xl">
-            Each whale's closed trades replayed off the pool's own minute tape — once at their entry candle, once one
-            candle (~60s) later, our realistic copy latency. A whale whose edge dies in a minute can't be copied,
-            no matter how good the PnL looks.
+            Trade whale yang sudah ditutup di-replay dari tape menit pool — sekali di candle entry mereka, sekali
+            satu candle (~60 detik) kemudian, latency copy realistis kita. Whale yang edge-nya mati dalam semenit tidak bisa
+            di-copy, sebagus apapun PnL-nya.
           </p>
         </div>
         <button
@@ -43,18 +43,18 @@ export function Copyability() {
           disabled={running || run.isPending}
           onClick={() => run.mutate({ top: 10 })}
         >
-          {running ? `Measuring ${status?.done ?? 0}/${status?.total ?? 0}…` : 'Run on 10 latest-active'}
+          {running ? `Mengukur ${status?.done ?? 0}/${status?.total ?? 0}…` : 'Jalankan pada 10 paling aktif'}
         </button>
       </div>
 
       {running && status?.current && (
-        <div className="text-xs text-dim font-mono">in flight: {truncAddr(status.current)} — GeckoTerminal free tier throttles this to ~30 candles/min, a full run takes a few minutes.</div>
+        <div className="text-xs text-dim font-mono">sedang jalan: {truncAddr(status.current)} — GeckoTerminal free tier throttle ~30 candle/menit, run penuh butuh beberapa menit.</div>
       )}
 
       {measured.length === 0 && !running ? (
         <div className="panel p-8 text-center">
-          <div className="text-bright font-semibold">Nothing measured yet</div>
-          <p className="text-sm text-dim mt-2">Run it on the 10 most recently active wallets — the ones you'd actually copy tomorrow.</p>
+          <div className="text-bright font-semibold">Belum ada pengukuran</div>
+          <p className="text-sm text-dim mt-2">Jalankan pada 10 wallet paling aktif — yang akan benar-benar kamu copy besok.</p>
         </div>
       ) : (
         <div className="panel">

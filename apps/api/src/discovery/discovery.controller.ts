@@ -12,9 +12,23 @@ const QuerySchema = z.object({
   buckets: z.coerce.number().int().min(6).max(96).default(24),
 });
 
+const EarlyQuerySchema = z.object({
+  minSol: z.coerce.number().nonnegative().default(1),
+  pages: z.coerce.number().int().min(1).max(20).default(3),
+  maxIndexCalls: z.coerce.number().int().min(1).max(200).default(40),
+});
+
 @Controller('discovery')
 export class DiscoveryController {
   constructor(private readonly discovery: DiscoveryService) {}
+
+  @Get('token/:mint/early')
+  early(
+    @Param('mint', new ZodPipe(SolAddressSchema)) mint: string,
+    @Query(new ZodPipe(EarlyQuerySchema)) query: { minSol: number; pages: number; maxIndexCalls: number },
+  ) {
+    return this.discovery.early(mint, query.minSol, query.pages, query.maxIndexCalls);
+  }
 
   @Get('token/:mint')
   find(

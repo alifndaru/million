@@ -1,38 +1,52 @@
 import { Link, Outlet } from '@tanstack/react-router';
 import { useEventStream, useHealth, useLiveStatus, useTrading, useWallets } from '../api';
 import { TradeToasts } from './TradeToasts';
+import { useAuth } from '../lib/auth';
 
 const NAV = [
   {
-    section: 'Intel',
+    section: 'Utama',
     links: [
-      { to: '/', label: 'Overview' },
+      { to: '/', label: 'Dashboard' },
       { to: '/executor', label: 'Trading' },
-      { to: '/rules', label: 'Trading rules' },
-      { to: '/wallets', label: 'Wallets' },
-      { to: '/tokens', label: 'Tokens' },
-      { to: '/opportunities', label: 'Opportunities' },
-      { to: '/flows', label: 'Flows' },
-      { to: '/live', label: 'Live' },
+      { to: '/rules', label: 'Aturan Trading' },
+      { to: '/wallets', label: 'Daftar Wallet' },
+      { to: '/tokens', label: 'Daftar Token' },
+      { to: '/opportunities', label: 'Peluang' },
+      { to: '/flows', label: 'Aliran Dana' },
+      { to: '/live', label: 'Live Feed' },
     ],
   },
   {
-    section: 'Scout',
+    section: 'Riset',
     links: [
-      { to: '/discover', label: 'Discover' },
-      { to: '/funding', label: 'Funding' },
-      { to: '/token-check', label: 'Token check' },
+      { to: '/discover', label: 'Cari Whale' },
+      { to: '/funding', label: 'Sumber Dana' },
+      { to: '/token-check', label: 'Cek Token' },
     ],
   },
   {
-    section: 'Ops',
+    section: 'Tools',
     links: [
-      { to: '/crawler', label: 'Crawler' },
+      { to: '/crawler', label: 'Auto Crawler' },
       { to: '/backtest', label: 'Backtest' },
       { to: '/screener', label: 'Screener' },
     ],
   },
 ];
+
+function LogoutButton() {
+  const { authEnabled, logout } = useAuth();
+  if (!authEnabled) return null;
+  return (
+    <button
+      onClick={logout}
+      className="text-xs text-dim hover:text-loss transition-colors"
+    >
+      Logout
+    </button>
+  );
+}
 
 export function Shell() {
   useEventStream(); // push, not poll
@@ -77,20 +91,23 @@ export function Shell() {
             </div>
           ))}
         </nav>
-        <div className="mt-auto eyebrow">{liveMode ? 'live executor armed' : 'paper trading'}</div>
+        <div className="mt-auto space-y-2">
+                  <div className="eyebrow">{liveMode ? 'mode live aktif' : 'mode simulasi'}</div>
+                  <LogoutButton />
+                </div>
       </aside>
 
       <div className="flex-1 flex flex-col min-w-0">
         <header className="flex items-center gap-6 border-b border-line px-6 h-12 text-xs font-mono">
           <span className="flex items-center gap-2">
             <span className={`status-dot ${uplink ? 'bg-profit' : 'bg-loss'}`} />
-            <span className="text-dim">API {uplink ? 'ONLINE' : 'OFFLINE'}</span>
+            <span className="text-dim">API {uplink ? 'OK' : 'MATI'}</span>
           </span>
           <span className="flex items-center gap-2">
             <span className={`status-dot ${heliusOk ? 'bg-profit' : 'bg-warn'}`} />
-            <span className="text-dim">HELIUS {heliusOk ? 'KEYED' : 'NO KEY'}</span>
+            <span className="text-dim">HELIUS {heliusOk ? 'OK' : 'BELUM'}</span>
           </span>
-          <span className="text-dim">ROSTER {wallets.data?.length ?? 0}</span>
+          <span className="text-dim">WALLET {wallets.data?.length ?? 0}</span>
           <span className="flex items-center gap-2">
             <span className={`status-dot ${live.data?.connected ? 'bg-profit' : 'bg-loss'}`} />
             <span className="text-dim">
@@ -121,10 +138,10 @@ export function Shell() {
                 {stats.winRate != null && <span className="text-dim">WIN {Math.round(stats.winRate * 100)}%</span>}
               </>
             )}
-            {halted && <span className="text-loss font-bold tracking-widest animate-pulse">⛔ HALTED</span>}
+            {halted && <span className="text-loss font-bold tracking-widest animate-pulse">⛔ BERHENTI</span>}
             <span
               className={`font-bold tracking-widest px-2 py-0.5 border ${liveMode ? 'text-loss border-loss animate-pulse' : 'text-warn border-warn/50'}`}
-              title={liveMode ? 'LocalExecutor is signing real transactions' : 'simulated fills — set EXECUTOR=local in apps/api/.env to go live'}
+              title={liveMode ? 'Trading dengan SOL asli!' : 'Mode simulasi — set EXECUTOR=local di .env untuk trading asli'}
             >
               {liveMode ? '◉ LIVE' : 'PAPER'}
             </span>
@@ -132,17 +149,17 @@ export function Shell() {
         </header>
         {live.data && !live.data.connected && live.data.subscribedWallets > 0 && (
           <div className="px-6 py-2 text-xs font-mono bg-loss/10 border-b border-loss text-loss">
-            ⚠ LIVE FEED DOWN — {live.data.ingestion !== 'websocket' ? 'webhook not synced (is the tunnel pane running?)' : 'websocket disconnected'} · opportunities and mirrors are blind
+            ⚠ FEED MATI — {live.data.ingestion !== 'websocket' ? 'webhook tidak tersinkron' : 'websocket terputus'} · tidak bisa mendeteksi peluang
           </div>
         )}
         {live.data && live.data.ingestion === 'webhook-fallback' && live.data.subscribedWallets > live.data.maxSubscriptions && (
           <div className="px-4 py-2 text-xs font-mono bg-warn/10 text-warn border-b border-warn/40">
-            ⚠ WEBHOOK DELIVERIES DEAD (tunnel quota or outage) — websocket fallback carrying only the top {live.data.maxSubscriptions} of {live.data.subscribedWallets} subs
+            ⚠ WEBHOOK MATI — fallback ke websocket, hanya {live.data.maxSubscriptions} dari {live.data.subscribedWallets} wallet yang dimonitor
           </div>
         )}
         {live.data && live.data.connected && live.data.ingestion === 'websocket' && live.data.subscribedWallets > live.data.maxSubscriptions && (
           <div className="px-6 py-2 text-xs font-mono bg-warn/10 border-b border-warn text-warn">
-            ⚠ WEBSOCKET FALLBACK — only {live.data.activeSubscriptions}/{live.data.subscribedWallets} subscribed wallets are streaming (cap {live.data.maxSubscriptions}). Restore the webhook (tunnel pane) for full coverage.
+            ⚠ MODE WEBSOCKET — hanya {live.data.activeSubscriptions}/{live.data.subscribedWallets} wallet yang dimonitor (maks {live.data.maxSubscriptions}). Aktifkan webhook untuk monitoring penuh.
           </div>
         )}
         <TradeToasts />

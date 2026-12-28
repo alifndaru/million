@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { getRouteApi, Link } from '@tanstack/react-router';
-import { useDiscovery, useImportWallets, type DiscoveryParams } from '../api';
+import { useDiscovery, useEarlyBuyers, useImportWallets, type DiscoveryParams } from '../api';
 import { Addr } from '../components/Addr';
 import { EyeIcon } from '../components/icons';
 import { FlagChip } from '../components/FlagChip';
-import { fmtAgo, fmtPct, fmtSol, truncAddr } from '../lib/format';
+import { fmtAgo, fmtDateTime, fmtPct, fmtSol, truncAddr } from '../lib/format';
 import { useTableSort, type SortColumn } from '../lib/useTableSort';
 import { SortHeader } from '../components/SortHeader';
 import { whaleScore as sharedWhaleScore, type WhaleCandidate } from '@million/shared';
@@ -67,6 +67,10 @@ export function Discover() {
     } catch { /* convenience only */ }
   };
   const { data: report, isFetching, error } = useDiscovery(params);
+  const [earlyMint, setEarlyMint] = useState<string | null>(null);
+  const [earlyMinSol, setEarlyMinSol] = useState(1);
+  const [earlyPages, setEarlyPages] = useState(3);
+  const early = useEarlyBuyers(earlyMint, earlyMinSol, earlyPages);
   const [showInfra, setShowInfra] = useState(false);
   const isFlagged = (c: WhaleCandidate) => (c.flags ?? []).some((f) => f === 'BOT_INFRA' || f === 'HIGH_WINRATE_SUS');
   const visible = (report?.candidates ?? []).filter((c) => showInfra || !isFlagged(c));
@@ -79,7 +83,7 @@ export function Discover() {
   const submit = () => {
     const candidate = input.trim();
     if (!SOL_ADDR.test(candidate)) {
-      setInputError('That is not a valid token mint address.');
+      setInputError('Alamat token tidak valid.');
       return;
     }
     setInputError(null);
@@ -98,24 +102,24 @@ export function Discover() {
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h1 className="text-xl font-bold text-bright tracking-wide">Find new whales</h1>
+        <h1 className="text-xl font-bold text-bright tracking-wide">Cari Whale Baru</h1>
         <p className="text-sm text-dim mt-1">
-          Paste a token — every account that paid ≥ min SOL for it in recent transactions gets a quick analysis.
-          Recent window only: this finds current size buyers, not early winners. Big ≠ smart — read the stats.
+          Paste alamat token — semua akun yang beli ≥ min SOL akan dianalisis cepat.
+          Hanya transaksi terbaru: ini menemukan pembeli besar saat ini, bukan early winner. Besar ≠ pintar — baca statistiknya.
         </p>
       </div>
 
       <div className="panel p-4 flex flex-col gap-3">
         <div className="flex gap-3 flex-wrap">
           <input
-            placeholder="token mint address"
+            placeholder="alamat token"
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && submit()}
             className="flex-1 min-w-64"
           />
           <label className="flex items-center gap-2 text-xs text-dim">
-            min buy (SOL)
+            min. beli (SOL)
             <input type="number" min={0} step={1} value={minSol} onChange={(e) => setMinSol(Number(e.target.value))} className="w-20 text-right" />
           </label>
           <span className="flex items-center gap-1">
@@ -145,16 +149,80 @@ export function Discover() {
             </>
           )}
           <button className="btn" disabled={!input.trim() || isFetching} onClick={submit}>
-            {isFetching ? 'Scanning…' : 'Scan'}
+            {isFetching ? 'Mencari…' : 'Cari'}
           </button>
         </div>
         {inputError && <p className="text-xs text-loss">{inputError}</p>}
         {error && <p className="text-xs text-loss">{error.message}</p>}
         {importWallets.isSuccess && (
           <p className="text-xs text-profit">
-            Added {importWallets.data.imported} wallet{importWallets.data.imported === 1 ? '' : 's'} to the roster
-            {importWallets.data.skipped ? ` (${importWallets.data.skipped} already there)` : ''}.
+            Berhasil tambah {importWallets.data.imported} wallet ke daftar
+            {importWallets.data.skipped ? ` (${importWallets.data.skipped} sudah ada)` : ''}.
           </p>
+        )}
+      </div>
+
+      <div className="panel p-4 flex flex-col gap-3">
+        <div className="flex flex-wrap items-center gap-3">
+          <span className="eyebrow">Pembeli paling awal</span>
+          <label className="flex items-center gap-2 text-xs text-dim">
+            min. beli (SOL)
+            <input type="number" min={0} step={0.5} value={earlyMinSol} onChange={(e) => setEarlyMinSol(Number(e.target.value))} className="w-20 text-right" />
+          </label>
+          <label className="flex items-center gap-2 text-xs text-dim">
+            halaman (100 tx)
+            <input type="number" min={1} max={20} value={earlyPages} onChange={(e) => setEarlyPages(Number(e.target.value))} className="w-16 text-right" />
+          </label>
+          <button
+            className="btn"
+            disabled={!SOL_ADDR.test(input.trim()) || early.isFetching}
+            title="Membaca tx paling awal token ini. Memakai kredit Helius."
+            onClick={() => setEarlyMint(input.trim())}
+          >
+            {early.isFetching ? 'Membaca…' : 'Cari pembeli paling awal'}
+          </button>
+        </div>
+        {early.error && <p className="text-xs text-loss">{early.error.message}</p>}
+        {early.data && (
+          <>
+            <p className="text-xs text-dim">
+              {early.data.reachedLaunch
+                ? `✓ Sampai ke launch · ${early.data.scannedTxs} tx dibaca`
+                : `⚠ Belum sampai launch — hanya ${early.data.scannedSigs} signature dipindai. Hasil bukan pembeli pertama sebenarnya.`}
+            </p>
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm font-mono">
+                <thead>
+                  <tr className="text-left text-dim text-xs">
+                    <th className="px-2 py-2 font-normal">#</th>
+                    <th className="px-2 py-2 font-normal">Beli pertama</th>
+                    <th className="px-2 py-2 font-normal text-right">Beli</th>
+                    <th className="px-2 py-2 font-normal text-right">Tx</th>
+                    <th className="px-2 py-2 font-normal">Wallet</th>
+                    <th className="px-2 py-2 font-normal"></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {early.data.candidates.map((c) => (
+                    <tr key={c.address} className="border-t border-line hover:bg-deck2">
+                      <td className="px-2 py-2 text-dim">{c.rank}</td>
+                      <td className="px-2 py-2 whitespace-nowrap text-ink" title={c.firstBuyAt}>{fmtDateTime(c.firstBuyAt)} UTC</td>
+                      <td className="px-2 py-2 text-right text-bright">{c.boughtSol.toLocaleString('en-US')} ◎</td>
+                      <td className="px-2 py-2 text-right text-dim">{c.buyTxs}</td>
+                      <td className="px-2 py-2"><Addr address={c.address} /></td>
+                      <td className="px-2 py-2 text-right">
+                        {c.inRoster ? (
+                          <Link to="/wallets/$address" params={{ address: c.address }} className="text-xs text-dim hover:text-neon">sudah ada →</Link>
+                        ) : (
+                          <button className="btn py-1! px-2! text-[0.6rem]!" disabled={importWallets.isPending} onClick={() => addToRoster([c.address])}>add</button>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
         )}
       </div>
 
@@ -162,27 +230,43 @@ export function Discover() {
         <>
           <div className="panel">
             <div className="px-4 pt-4 pb-2 flex items-center justify-between gap-4">
-              <span className="eyebrow">Size buyers · {visible.length}{hiddenCount > 0 ? ` (+${hiddenCount} infra hidden)` : ''} above {report.minSol} SOL</span>
-              <label className="flex items-center gap-2 text-xs text-dim cursor-pointer mr-auto">
-                <input
-                  type="checkbox"
-                  className="checkbox"
-                  checked={showInfra}
-                  onChange={(e) => setShowInfra(e.target.checked)}
-                />
-                show infra & farmed
-              </label>
+              <span className="eyebrow">Pembeli besar · {visible.length}{hiddenCount > 0 ? ` (+${hiddenCount} infra disembunyikan)` : ''} di atas {report.minSol} SOL</span>
+              <span className="flex items-center gap-1 mr-auto">
+                <button
+                  className={`px-2 py-1 text-[0.65rem] font-semibold uppercase tracking-widest border cursor-pointer ${sort.sortKey === 'firstBuy' ? 'border-neon text-neon' : 'border-line text-dim hover:text-ink'}`}
+                  onClick={() => sort.setSort('firstBuy', 'asc')}
+                  title="Pembeli paling awal masuk token"
+                >
+                  Paling awal
+                </button>
+                <button
+                  className={`px-2 py-1 text-[0.65rem] font-semibold uppercase tracking-widest border cursor-pointer ${sort.sortKey === 'bought' ? 'border-neon text-neon' : 'border-line text-dim hover:text-ink'}`}
+                  onClick={() => sort.setSort('bought', 'desc')}
+                  title="Pembeli dengan total SOL terbesar"
+                >
+                  Paling besar
+                </button>
+                <label className="flex items-center gap-2 text-xs text-dim cursor-pointer ml-4">
+                  <input
+                    type="checkbox"
+                    className="checkbox"
+                    checked={showInfra}
+                    onChange={(e) => setShowInfra(e.target.checked)}
+                  />
+                  tampilkan infra & bot
+                </label>
+              </span>
               {clean.length > 1 && (
                 <button className="btn py-1! px-2! text-[0.6rem]!" disabled={importWallets.isPending} onClick={() => addToRoster(clean.map((c) => c.address))}>
-                  add all clean ({clean.length})
+                  tambah semua ({clean.length})
                 </button>
               )}
             </div>
             {visible.length === 0 ? (
               <p className="px-4 pb-4 text-sm text-dim">
                 {report.candidates.length > 0
-                  ? 'Only infra/farmed buyers found — tick "show infra & farmed" to see them.'
-                  : 'No buyers above the threshold in the scanned window — lower min SOL or try a busier token.'}
+                  ? 'Hanya pembeli infra/bot yang ditemukan — centang "tampilkan infra & bot" untuk melihat.'
+                  : 'Tidak ada pembeli di atas threshold — turunkan min SOL atau coba token yang lebih ramai.'}
               </p>
             ) : (
               <div className="overflow-x-auto">
@@ -190,15 +274,15 @@ export function Discover() {
                   <thead>
                     <tr className="text-left text-dim text-xs">
                       <th className="pl-4 pr-0 py-2 w-8"></th>
-                      <th className="px-4 py-2 font-normal">wallet</th>
-                      <SortHeader label="score" colKey="score" sortKey={sort.sortKey} dir={sort.dir} onToggle={sort.toggle} hint="Buyer quality from a quick analysis: win rate and PnL, with bots pushed down. Size alone is mostly routers." />
-                      <SortHeader label="bought" colKey="bought" sortKey={sort.sortKey} dir={sort.dir} onToggle={sort.toggle} right />
-                      <SortHeader label="buys" colKey="buys" sortKey={sort.sortKey} dir={sort.dir} onToggle={sort.toggle} />
-                      <SortHeader label="first buy" colKey="firstBuy" sortKey={sort.sortKey} dir={sort.dir} onToggle={sort.toggle} />
-                      <SortHeader label="last buy" colKey="lastBuy" sortKey={sort.sortKey} dir={sort.dir} onToggle={sort.toggle} />
+                      <th className="px-4 py-2 font-normal">Wallet</th>
+                      <SortHeader label="Skor" colKey="score" sortKey={sort.sortKey} dir={sort.dir} onToggle={sort.toggle} hint="Kualitas pembeli dari analisis cepat: win rate dan PnL. Bot diturunkan skornya." />
+                      <SortHeader label="Beli" colKey="bought" sortKey={sort.sortKey} dir={sort.dir} onToggle={sort.toggle} right />
+                      <SortHeader label="Tx" colKey="buys" sortKey={sort.sortKey} dir={sort.dir} onToggle={sort.toggle} />
+                      <SortHeader label="Beli pertama" colKey="firstBuy" sortKey={sort.sortKey} dir={sort.dir} onToggle={sort.toggle} />
+                      <SortHeader label="Beli terakhir" colKey="lastBuy" sortKey={sort.sortKey} dir={sort.dir} onToggle={sort.toggle} />
                       <SortHeader label="WR" colKey="wr" sortKey={sort.sortKey} dir={sort.dir} onToggle={sort.toggle} />
                       <SortHeader label="PnL" colKey="pnl" sortKey={sort.sortKey} dir={sort.dir} onToggle={sort.toggle} right />
-                      <th className="px-4 py-2 font-normal">flags</th>
+                      <th className="px-4 py-2 font-normal">Tag</th>
                       <th className="px-4 py-2 font-normal"></th>
                     </tr>
                   </thead>
@@ -206,14 +290,14 @@ export function Discover() {
                     {pag.rows.map((c) => (
                       <tr key={c.address} className="border-t border-line hover:bg-deck2">
                         <td className="pl-4 pr-0 py-2">
-                          <Link to="/wallets/$address" params={{ address: c.address }} title="Open wallet detail (auto-analyzes if unknown)" className="text-dim hover:text-neon inline-flex">
+                          <Link to="/wallets/$address" params={{ address: c.address }} title="Lihat detail wallet (otomatis dianalisis jika belum)" className="text-dim hover:text-neon inline-flex">
                             <EyeIcon />
                           </Link>
                         </td>
                         <td className="px-4 py-2"><Addr address={c.address} /></td>
                         <td className="px-4 py-2">
                           {(() => {
-                            if (c.preview && isBotCandidate(c)) return <span className="text-dim" title="Bot-flagged — not scored, see flags">N/A</span>;
+                            if (c.preview && isBotCandidate(c)) return <span className="text-dim" title="Ditandai bot — tidak di-skor">N/A</span>;
                             const score = whaleScore(c);
                             if (score === null) return <span className="text-dim">—</span>;
                             return <span className={`font-bold ${score >= 50 ? 'text-profit' : score >= 0 ? 'text-ink' : 'text-loss'}`}>{score}</span>;
@@ -221,8 +305,8 @@ export function Discover() {
                         </td>
                         <td className="px-4 py-2 text-right text-bright">{c.boughtSol.toLocaleString('en-US')} ◎</td>
                         <td className="px-4 py-2 text-dim">{c.buyTxs}</td>
-                        <td className="px-4 py-2 text-dim" title={c.firstBuyAt}>{fmtAgo(c.firstBuyAt)}</td>
-                        <td className="px-4 py-2 text-dim" title={c.lastBuyAt}>{fmtAgo(c.lastBuyAt)}</td>
+                        <td className="px-4 py-2 text-dim whitespace-nowrap" title={c.firstBuyAt}>{fmtDateTime(c.firstBuyAt)}</td>
+                        <td className="px-4 py-2 text-dim whitespace-nowrap" title={c.lastBuyAt}>{fmtDateTime(c.lastBuyAt)}</td>
                         <td className="px-4 py-2">{c.preview ? fmtPct(c.preview.winRate) : '—'}</td>
                         <td className={`px-4 py-2 text-right ${c.preview ? (c.preview.realizedPnlSol >= 0 ? 'text-profit' : 'text-loss') : 'text-dim'}`}>
                           {c.preview ? fmtSol(c.preview.realizedPnlSol) : '—'}
@@ -232,14 +316,14 @@ export function Discover() {
                         </td>
                         <td className="px-4 py-2 text-right whitespace-nowrap">
                           {c.inRoster ? (
-                            <Link to="/wallets/$address" params={{ address: c.address }} className="text-xs text-dim hover:text-neon">in roster →</Link>
+                            <Link to="/wallets/$address" params={{ address: c.address }} className="text-xs text-dim hover:text-neon">sudah ada →</Link>
                           ) : (
                             <button
                               className="btn py-1! px-2! text-[0.6rem]!"
                               disabled={importWallets.isPending}
                               onClick={() => {
                                 const bad = (c.flags ?? []).filter((f) => f === 'BOT_INFRA' || f === 'HIGH_WINRATE_SUS');
-                                if (bad.length && !window.confirm(`This wallet is flagged ${bad.join(' + ')} — likely plumbing or a farmed account, its stats are untrustworthy. Add to the roster anyway?`)) {
+                                if (bad.length && !window.confirm(`Wallet ini ditandai ${bad.join(' + ')} — kemungkinan bot atau akun palsu. Tetap tambahkan?`)) {
                                   return;
                                 }
                                 addToRoster([c.address]);

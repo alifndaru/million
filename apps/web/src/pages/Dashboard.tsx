@@ -18,11 +18,11 @@ import type { WalletRecord } from '@million/shared';
 import { isQualifyingWallet, openPositions, WATCH_CRITERIA } from '@million/shared';
 
 const WATCH_FILTERS: FilterField<WalletRecord>[] = [
-  { key: 'excludeFlags', label: 'Exclude tags', type: 'multi', options: FLAG_OPTIONS, get: (w) => w.metrics?.flags ?? [] },
-  { key: 'minWinRate', label: 'Win rate', type: 'min', unit: '%', get: (w) => (w.metrics?.winRate == null ? null : w.metrics.winRate * 100) },
-  { key: 'minPnl', label: 'Observed PnL', type: 'min', unit: 'SOL', get: (w) => observedPnlSol(w) },
-  { key: 'minOpen', label: 'Open positions', type: 'min', unit: 'count', get: (w) => openPositions(w.metrics?.tokens ?? [], loadMinOpenSol()).length },
-  { key: 'maxInactiveDays', label: 'Days since active', type: 'max', unit: 'days', get: (w) => (w.metrics?.lastSeen ? (Date.now() - new Date(w.metrics.lastSeen).getTime()) / 86_400_000 : null) },
+  { key: 'excludeFlags', label: 'Sembunyikan tag', type: 'multi', options: FLAG_OPTIONS, get: (w) => w.metrics?.flags ?? [] },
+  { key: 'minWinRate', label: 'Min. win rate', type: 'min', unit: '%', get: (w) => (w.metrics?.winRate == null ? null : w.metrics.winRate * 100) },
+  { key: 'minPnl', label: 'Min. profit', type: 'min', unit: 'SOL', get: (w) => observedPnlSol(w) },
+  { key: 'minOpen', label: 'Min. posisi aktif', type: 'min', unit: 'jumlah', get: (w) => openPositions(w.metrics?.tokens ?? [], loadMinOpenSol()).length },
+  { key: 'maxInactiveDays', label: 'Maks. hari tidak aktif', type: 'max', unit: 'hari', get: (w) => (w.metrics?.lastSeen ? (Date.now() - new Date(w.metrics.lastSeen).getTime()) / 86_400_000 : null) },
 ];
 
 export function Dashboard() {
@@ -42,19 +42,20 @@ export function Dashboard() {
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h1 className="text-xl font-bold text-bright tracking-wide">Overview</h1>
-        <p className="text-sm text-dim mt-1">Whale roster health at a glance. Stats cover analyzed wallets only.</p>
+        <h1 className="text-xl font-bold text-bright tracking-wide">Dashboard</h1>
+        <p className="text-sm text-dim mt-1">Status keseluruhan. Data hanya dari wallet yang sudah dianalisis.</p>
       </div>
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <StatTile label="Roster" value={String(wallets.length)} sub="wallets tracked" />
-        <StatTile label="Analyzed" value={`${analyzed.length}/${wallets.length}`} sub="with on-chain stats" />
-        <StatTile label="Avg win rate" value={fmtPct(avgWinRate)} sub="across analyzed wallets" />
+        <StatTile label="Total Wallet" value={String(wallets.length)} sub="wallet yang di-track" />
+        <StatTile label="Sudah Dianalisis" value={`${analyzed.length}/${wallets.length}`} sub="punya data on-chain" />
+        <StatTile label="Rata-rata Win Rate" value={fmtPct(avgWinRate)} sub="dari wallet yang dianalisis" hint="Persentase trade yang profit" />
         <StatTile
-          label="Observed PnL"
+          label="Total Profit/Loss"
           value={measured ? fmtSol(totalPnl) : '—'}
-          sub={`${measured} wallets with closed round trips`}
+          sub={`dari ${measured} wallet dengan trade selesai`}
           tone={totalPnl > 0 ? 'profit' : totalPnl < 0 ? 'loss' : 'default'}
+          hint="Keuntungan/kerugian dari trade yang sudah ditutup"
         />
       </div>
 
@@ -62,16 +63,16 @@ export function Dashboard() {
 
       {wallets.length === 0 && !isLoading ? (
         <div className="panel p-8 text-center">
-          <div className="text-bright font-semibold">Roster is empty</div>
-          <p className="text-sm text-dim mt-2 mb-4">Drop the whale JSON to start screening wallets.</p>
-          <Link to="/wallets" className="btn inline-block">Import wallets</Link>
+          <div className="text-bright font-semibold">Belum ada wallet</div>
+          <p className="text-sm text-dim mt-2 mb-4">Import wallet untuk mulai tracking.</p>
+          <Link to="/wallets" className="btn inline-block">Import Wallet</Link>
         </div>
       ) : (
         <div className="panel">
           <div className="px-4 pt-4 pb-2 flex items-baseline justify-between">
             <span className="eyebrow">
-              Wallets to watch
-              <Info text={`Watched round trips only: win rate over ${Math.round(WATCH_CRITERIA.minWinRate * 100)}%, at least ${WATCH_CRITERIA.minClosedTokens} round trips, and an open position of ${loadMinOpenSol()}+ ◎. Sorted by PnL; Filters narrows it further.`} />
+              Wallet Rekomendasi
+              <Info text={`Wallet dengan win rate di atas ${Math.round(WATCH_CRITERIA.minWinRate * 100)}%, minimal ${WATCH_CRITERIA.minClosedTokens} trade selesai, dan posisi terbuka ${loadMinOpenSol()}+ SOL. Urut berdasarkan profit.`} />
             </span>
             <span className="flex items-center gap-3">
               <FilterModal fields={WATCH_FILTERS} state={filters} onChange={setFilters} />
@@ -79,18 +80,18 @@ export function Dashboard() {
             </span>
           </div>
           {top.length === 0 ? (
-            <p className="px-4 pb-4 text-sm text-dim">No qualifying wallets with open positions yet — analyze more of the roster.</p>
+            <p className="px-4 pb-4 text-sm text-dim">Belum ada wallet yang memenuhi kriteria. Analisis lebih banyak wallet.</p>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-sm font-mono">
                 <thead>
                   <tr className="text-left text-dim text-xs">
                     <th className="pl-4 pr-0 py-2 w-8"></th>
-                    <th className="px-4 py-2 font-normal">wallet</th>
-                    <th className="px-4 py-2 font-normal">observed WR</th>
-                    <th className="px-4 py-2 font-normal text-right">observed PnL</th>
-                    <th className="px-4 py-2 font-normal">open</th>
-                    <th className="px-4 py-2 font-normal">last active</th>
+                    <th className="px-4 py-2 font-normal">Wallet</th>
+                    <th className="px-4 py-2 font-normal" title="Win Rate: persentase trade yang profit">Win Rate</th>
+                    <th className="px-4 py-2 font-normal text-right" title="Profit/Loss dari trade yang sudah ditutup">Profit/Loss</th>
+                    <th className="px-4 py-2 font-normal" title="Jumlah posisi yang masih terbuka">Posisi</th>
+                    <th className="px-4 py-2 font-normal">Terakhir Aktif</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -108,7 +109,7 @@ export function Dashboard() {
                       </td>
                       <td className="px-4 py-2">{fmtPct(w.observed?.winRate ?? null)}</td>
                       <td className={`px-4 py-2 text-right ${(observedPnlSol(w) ?? 0) >= 0 ? 'text-profit' : 'text-loss'}`}>
-                        {w.observed?.trades ? fmtSol(observedPnlSol(w) ?? 0) : <span className="text-dim">unmeasured</span>}
+                        {w.observed?.trades ? fmtSol(observedPnlSol(w) ?? 0) : <span className="text-dim">belum ada data</span>}
                       </td>
                       <td className="px-4 py-2 text-warn">{openPositions(w.metrics?.tokens ?? [], loadMinOpenSol()).length}</td>
                       <td className="px-4 py-2 text-dim" title={w.metrics?.lastSeen ?? ''}>{fmtAgo(w.metrics?.lastSeen ?? null)}</td>
@@ -123,7 +124,7 @@ export function Dashboard() {
       )}
 
       <div className="text-xs text-dim">
-        Address list stays local. Analysis reads public on-chain history via Helius — nothing is signed, no keys touch this app.
+        Data wallet tersimpan lokal. Analisis membaca history on-chain publik via Helius — tidak ada transaksi yang ditandatangani.
       </div>
     </div>
   );
@@ -143,10 +144,10 @@ function TradingPanel() {
     <div className="panel">
       <div className="px-4 pt-4 pb-2 flex items-baseline justify-between">
         <span className="eyebrow">
-          Positions
-          {data?.halt?.halted && <span className="ml-2 text-loss font-bold">— HALTED: {data.halt.reason}</span>}
+          Posisi Aktif
+          {data?.halt?.halted && <span className="ml-2 text-loss font-bold">— BERHENTI: {data.halt.reason}</span>}
         </span>
-        <Link to="/executor" className="text-xs text-neon hover:underline">all trades →</Link>
+        <Link to="/executor" className="text-xs text-neon hover:underline">lihat semua →</Link>
       </div>
       <div className="px-4 pb-4">
         <TradingTiles stats={s} open={open} />
@@ -174,4 +175,3 @@ function TradingPanel() {
     </div>
   );
 }
-

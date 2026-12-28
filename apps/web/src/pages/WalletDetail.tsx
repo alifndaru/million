@@ -67,7 +67,7 @@ export function WalletDetail() {
   const [labelDraft, setLabelDraft] = useState('');
   const subscribeOwner = useSubscribeOwner();
 
-  if (isLoading) return <p className="text-dim text-sm">Loading…</p>;
+  if (isLoading) return <p className="text-dim text-sm">Memuat…</p>;
   if (notInRoster || (autoRun && !wallet)) {
     return (
       <div className="panel p-6 max-w-xl">
@@ -80,8 +80,8 @@ export function WalletDetail() {
   if (error || !wallet) {
     return (
       <div className="panel p-6 max-w-xl">
-        <p className="text-loss text-sm">{error?.message ?? 'Wallet not found.'}</p>
-        <Link to="/wallets" className="text-neon text-sm hover:underline mt-2 inline-block">← back to roster</Link>
+        <p className="text-loss text-sm">{error?.message ?? 'Wallet tidak ditemukan.'}</p>
+        <Link to="/wallets" className="text-neon text-sm hover:underline mt-2 inline-block">← kembali ke daftar</Link>
       </div>
     );
   }
@@ -92,13 +92,13 @@ export function WalletDetail() {
     <div className="flex flex-col gap-6">
       <div className="flex items-start justify-between gap-4 flex-wrap">
         <div>
-          <Link to="/wallets" className="text-xs text-dim hover:text-ink">← roster</Link>
+          <Link to="/wallets" className="text-xs text-dim hover:text-ink">← daftar wallet</Link>
           <h1 className="text-xl font-bold text-bright tracking-wide mt-1 flex items-center gap-3 flex-wrap">
             {editingLabel ? (
               <input
                 autoFocus
                 value={labelDraft}
-                placeholder="label this wallet"
+                placeholder="beri label wallet ini"
                 className="text-base font-normal w-56"
                 onChange={(e) => setLabelDraft(e.target.value)}
                 onKeyDown={(e) => {
@@ -115,7 +115,7 @@ export function WalletDetail() {
                 {wallet.label ?? truncAddr(wallet.address)}
                 <button
                   type="button"
-                  title={wallet.label ? 'Edit label' : 'Label this wallet'}
+                  title={wallet.label ? 'Edit label' : 'Beri label'}
                   className="text-dim hover:text-neon text-sm font-normal"
                   onClick={() => {
                     setLabelDraft(wallet.label ?? '');
@@ -183,22 +183,22 @@ export function WalletDetail() {
         <div className="text-right">
           <button
             className={`btn mr-2 ${wallet.subscribed ? 'bg-neon! text-void!' : ''}`}
-            title={wallet.subscribed ? 'Streaming to the Live feed — click to unsubscribe' : 'Stream this wallet\u2019s swaps to the Live feed in real time'}
+            title={wallet.subscribed ? 'Sedang di-stream ke Live feed — klik untuk berhenti' : 'Stream transaksi wallet ini ke Live feed'}
             disabled={setSubscribed.isPending}
             onClick={() => setSubscribed.mutate({ address: wallet.address, subscribed: !wallet.subscribed })}
           >
             {wallet.subscribed ? 'Subbed ●' : 'Sub'}
           </button>
           <Link to="/funding" search={{ address: wallet.address }} className="btn inline-block mr-2">
-            Funding chains
+            Sumber dana
           </Link>
           <button className="btn" disabled={wallet.status === 'analyzing' || analyze.isPending} onClick={() => analyze.mutate(wallet.address)}>
-            {wallet.status === 'analyzing' || analyze.isPending ? 'Analyzing…' : m ? 'Re-run analysis' : 'Analyze'}
+            {wallet.status === 'analyzing' || analyze.isPending ? 'Menganalisis…' : m ? 'Analisis ulang' : 'Analisis'}
           </button>
           <button
             className="btn btn-danger ml-2"
             disabled={removeWallet.isPending}
-            title="Remove this wallet from the roster"
+            title="Hapus wallet ini dari daftar"
             onClick={() => {
               if (window.confirm(`Remove ${wallet.label ?? truncAddr(wallet.address)} from the roster?`)) {
                 removeWallet.mutate(wallet.address, { onSuccess: () => void navigate({ to: '/wallets' }) });
@@ -207,7 +207,7 @@ export function WalletDetail() {
           >
             Remove
           </button>
-          <div className="text-xs text-dim mt-2" title={wallet.lastAnalyzedAt ?? ""}>last run {fmtAgo(wallet.lastAnalyzedAt)}</div>
+          <div className="text-xs text-dim mt-2" title={wallet.lastAnalyzedAt ?? ""}>terakhir dianalisis {fmtAgo(wallet.lastAnalyzedAt)}</div>
         </div>
       </div>
 
@@ -217,22 +217,22 @@ export function WalletDetail() {
 
       {!m ? (
         <div className="panel p-8 text-center text-sm text-dim">
-          No analysis yet. Run it to pull this wallet's recent swap history from Helius.
+          Belum dianalisis. Jalankan analisis untuk mengambil history swap dari Helius.
         </div>
       ) : (
         <>
           {/* same wrapping flex row as the Trading tiles: each tile hugs its content, the row shares the leftover width */}
           <div className="flex gap-4 *:flex-1 *:min-w-0 *:whitespace-nowrap overflow-x-auto">
             <StatTile
-              label="Observed PnL"
+              label="PnL Tercatat"
               value={wallet.observed?.trades ? fmtSol(observedPnlSol(wallet) ?? 0) : '—'}
               sub={
                 wallet.observed?.trades
-                  ? `${wallet.observed.trades} round trips watched · ${wallet.observed.wins} won`
-                  : 'unmeasured — no round trip watched yet'
+                  ? `${wallet.observed.trades} trade selesai · ${wallet.observed.wins} menang`
+                  : 'belum ada trade tercatat'
               }
               tone={(observedPnlSol(wallet) ?? 0) > 0 ? 'profit' : (observedPnlSol(wallet) ?? 0) < 0 ? 'loss' : 'default'}
-              hint="PnL from round trips we watched from buy to sell, so the cost is known. Older history isn't counted: its cost basis can't be trusted."
+              hint="PnL dari trade yang tercatat dari beli sampai jual. History lama tidak dihitung karena cost basis tidak bisa dipercaya."
             />
             {wallet.unrealized && (
               <StatTile
@@ -243,26 +243,26 @@ export function WalletDetail() {
                 hint={`Open positions at today's prices (${wallet.unrealized.priced} of ${wallet.unrealized.positions} priced). Tokens with no price count as worthless.`}
               />
             )}
-            <StatTile label="Win rate" value={fmtPct(m.winRate)} sub={`${m.closedTokens} closed tokens`} hint="Share of closed tokens that made money. Closed = at least one buy and one sell." />
-            <StatTile label="Median hold" value={fmtHold(m.medianHoldMinutes)} sub="first buy → last sell" hint="Median time from first buy to last sell. Under 5 minutes across 5+ tokens earns the sniper flag." />
-            <StatTile label="Last active" value={fmtAgo(m.lastSeen)} sub={`${fmtDate(m.firstSeen)} → ${fmtDate(m.lastSeen)}`} />
+            <StatTile label="Win Rate" value={fmtPct(m.winRate)} sub={`${m.closedTokens} token selesai`} hint="Persentase token yang profit. Selesai = minimal 1 beli dan 1 jual." />
+            <StatTile label="Median Hold" value={fmtHold(m.medianHoldMinutes)} sub="beli pertama → jual terakhir" hint="Median waktu dari beli pertama ke jual terakhir. Di bawah 5 menit untuk 5+ token = flag sniper." />
+            <StatTile label="Terakhir Aktif" value={fmtAgo(m.lastSeen)} sub={`${fmtDate(m.firstSeen)} → ${fmtDate(m.lastSeen)}`} />
           </div>
 
           <div className="panel">
-            <div className="px-4 pt-4 pb-2 eyebrow">Per-token breakdown · {m.tokens.length}</div>
+            <div className="px-4 pt-4 pb-2 eyebrow">Detail per token · {m.tokens.length}</div>
             <div className="overflow-x-auto">
               <table className="w-full text-sm font-mono">
                 <thead>
                   <tr className="text-left text-dim text-xs">
-                    <SortHeader label="token" colKey="symbol" sortKey={tokenSort.sortKey} dir={tokenSort.dir} onToggle={tokenSort.toggle} />
-                    <SortHeader label="buys/sells" colKey="trades" sortKey={tokenSort.sortKey} dir={tokenSort.dir} onToggle={tokenSort.toggle} />
-                    <SortHeader label="SOL in" colKey="solIn" sortKey={tokenSort.sortKey} dir={tokenSort.dir} onToggle={tokenSort.toggle} right />
-                    <SortHeader label="SOL out" colKey="solOut" sortKey={tokenSort.sortKey} dir={tokenSort.dir} onToggle={tokenSort.toggle} right />
-                    <SortHeader label="realized" colKey="realized" sortKey={tokenSort.sortKey} dir={tokenSort.dir} onToggle={tokenSort.toggle} right />
-                    <SortHeader label="hold" colKey="hold" sortKey={tokenSort.sortKey} dir={tokenSort.dir} onToggle={tokenSort.toggle} />
-                    <SortHeader label="opened" colKey="opened" sortKey={tokenSort.sortKey} dir={tokenSort.dir} onToggle={tokenSort.toggle} hint="When the position was first bought." />
-                    <SortHeader label="last activity" colKey="activity" sortKey={tokenSort.sortKey} dir={tokenSort.dir} onToggle={tokenSort.toggle} hint="Last buy or sell. Recent means still active." />
-                    <SortHeader label="state" colKey="state" sortKey={tokenSort.sortKey} dir={tokenSort.dir} onToggle={tokenSort.toggle} />
+                    <SortHeader label="Token" colKey="symbol" sortKey={tokenSort.sortKey} dir={tokenSort.dir} onToggle={tokenSort.toggle} />
+                    <SortHeader label="Beli/Jual" colKey="trades" sortKey={tokenSort.sortKey} dir={tokenSort.dir} onToggle={tokenSort.toggle} />
+                    <SortHeader label="SOL masuk" colKey="solIn" sortKey={tokenSort.sortKey} dir={tokenSort.dir} onToggle={tokenSort.toggle} right />
+                    <SortHeader label="SOL keluar" colKey="solOut" sortKey={tokenSort.sortKey} dir={tokenSort.dir} onToggle={tokenSort.toggle} right />
+                    <SortHeader label="Realisasi" colKey="realized" sortKey={tokenSort.sortKey} dir={tokenSort.dir} onToggle={tokenSort.toggle} right />
+                    <SortHeader label="Hold" colKey="hold" sortKey={tokenSort.sortKey} dir={tokenSort.dir} onToggle={tokenSort.toggle} />
+                    <SortHeader label="Dibuka" colKey="opened" sortKey={tokenSort.sortKey} dir={tokenSort.dir} onToggle={tokenSort.toggle} hint="Kapan posisi pertama kali dibeli." />
+                    <SortHeader label="Aktivitas" colKey="activity" sortKey={tokenSort.sortKey} dir={tokenSort.dir} onToggle={tokenSort.toggle} hint="Beli atau jual terakhir." />
+                    <SortHeader label="Status" colKey="state" sortKey={tokenSort.sortKey} dir={tokenSort.dir} onToggle={tokenSort.toggle} />
                   </tr>
                 </thead>
                 <tbody>

@@ -9,9 +9,9 @@ import { fmtAgo, truncAddr } from '../lib/format';
 type Strictness = 'strict' | 'warn' | 'all';
 
 const VERDICT_STYLE: Record<CheckStatus, { label: string; text: string; border: string }> = {
-  pass: { label: 'PASS', text: 'text-profit', border: 'border-profit' },
-  warn: { label: 'WARN', text: 'text-warn', border: 'border-warn' },
-  fail: { label: 'FAIL', text: 'text-loss', border: 'border-loss' },
+  pass: { label: 'LOLOS', text: 'text-profit', border: 'border-profit' },
+  warn: { label: 'WASPADA', text: 'text-warn', border: 'border-warn' },
+  fail: { label: 'GAGAL', text: 'text-loss', border: 'border-loss' },
   unknown: { label: '?', text: 'text-dim', border: 'border-line' },
 };
 
@@ -33,13 +33,13 @@ export function Gems() {
         <div className="flex-1 min-w-0 max-w-xl">
           <h1 className="text-xl font-bold text-bright tracking-wide">Gems</h1>
           <p className="text-sm text-dim mt-1">
-            The loop's output: tokens entered by ≥ 2 qualifying whales recently, pushed through the full gauntlet.
-            Consensus is only as fresh as your last analyses.
+            Output dari loop: token yang dimasuki oleh ≥ 2 whale berkualitas baru-baru ini, dilewatkan melalui pengecekan penuh.
+            Konsensus hanya seakurat analisis terakhir kamu.
           </p>
         </div>
         <div className="text-right shrink-0 max-w-64">
           <button className="btn" disabled={runGems.isPending} onClick={() => runGems.mutate()}>
-            {runGems.isPending ? 'Running gauntlet…' : run ? 'Re-run' : 'Run'}
+            {runGems.isPending ? 'Menjalankan…' : run ? 'Jalankan ulang' : 'Jalankan'}
           </button>
           {run && (
             <div className="text-xs text-dim mt-2" title={run.generatedAt}>

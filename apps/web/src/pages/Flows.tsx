@@ -15,10 +15,10 @@ export function Flows() {
     <div className="flex flex-col gap-6">
       <div className="flex items-start justify-between gap-6 flex-wrap">
         <div className="max-w-2xl">
-          <h1 className="text-xl font-bold text-bright tracking-wide">Flows</h1>
+          <h1 className="text-xl font-bold text-bright tracking-wide">Aliran Dana</h1>
           <p className="text-sm text-dim mt-1">
-            Where the roster is laddering in and out right now. Repetition is the signal — one buy is an event, twenty
-            is a decision. Netted against the opposite direction, so a wallet churning a token cancels itself out.
+            Ke mana roster sedang masuk dan keluar sekarang. Pengulangan adalah sinyalnya — satu beli adalah event,
+            dua puluh adalah keputusan. Di-net dengan arah sebaliknya, jadi wallet yang churn token membatalkan dirinya sendiri.
           </p>
         </div>
         <span className="flex items-center gap-2 text-xs font-mono">
@@ -32,18 +32,18 @@ export function Flows() {
 
       <div className="grid lg:grid-cols-2 gap-4">
         <FlowTable
-          title="Accumulating"
+          title="Akumulasi"
           tone="profit"
           rows={data?.accumulating ?? []}
-          hint="Different owners buying this token repeatedly in the window, net of selling. The ladder signal trades on this."
-          empty="Nothing being accumulated in this window."
+          hint="Owner berbeda membeli token ini berulang kali dalam window, net dari penjualan. Sinyal ladder trade berdasarkan ini."
+          empty="Tidak ada akumulasi dalam window ini."
         />
         <FlowTable
-          title="Distributing"
+          title="Distribusi"
           tone="loss"
           rows={data?.distributing ?? []}
-          hint="Owners selling out in pieces: the roster leaving a token, which one wallet's exit won't show you."
-          empty="Nothing being distributed in this window."
+          hint="Owner menjual secara bertahap: roster meninggalkan token, yang tidak terlihat dari exit satu wallet."
+          empty="Tidak ada distribusi dalam window ini."
         />
       </div>
     </div>

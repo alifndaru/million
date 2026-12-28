@@ -63,7 +63,7 @@ export function Crawler() {
     if (status && !config) setConfig(status.config);
   }, [status, config]);
 
-  if (!config) return <p className="text-dim text-sm">Loading…</p>;
+  if (!config) return <p className="text-dim text-sm">Memuat…</p>;
 
   const sourceError = !config.sources.wallets && !config.sources.tokens;
   const set = (patch: Partial<CrawlerConfig>) => setConfig((c) => (c ? { ...c, ...patch } : c));
@@ -73,47 +73,47 @@ export function Crawler() {
     <div className="flex flex-col gap-6">
       <div className="flex items-start justify-between gap-6">
         <div className="flex-1 min-w-0 max-w-xl">
-          <h1 className="text-xl font-bold text-bright tracking-wide">Crawler</h1>
+          <h1 className="text-xl font-bold text-bright tracking-wide">Auto Crawler</h1>
           <p className="text-sm text-dim mt-1">
-            The loop, automated: refresh analyses → gauntlet → absorb clean buyers of passing gems → repeat.
-            Budgeted per iteration so it can run forever.
+            Loop otomatis: refresh analisis → filter token → serap pembeli berkualitas → ulangi.
+            Diatur per iterasi agar bisa jalan terus.
           </p>
         </div>
         <div className="text-right shrink-0">
           <div className={`font-mono text-sm font-bold ${status?.deepRunning || status?.running ? 'text-warn' : status?.config.enabled ? 'text-profit' : 'text-dim'}`}>
-            {status?.deepRunning ? '● DEEP RUN' : status?.running ? '● RUNNING' : status?.config.enabled ? '● ARMED' : '○ PAUSED'}
+            {status?.deepRunning ? '● DEEP RUN' : status?.running ? '● BERJALAN' : status?.config.enabled ? '● AKTIF' : '○ BERHENTI'}
           </div>
-          {status?.nextRunAt && <div className="text-xs text-dim mt-1" title={status.nextRunAt}>next run {fmtAgo(status.nextRunAt).replace(' ago', '')} from now</div>}
+          {status?.nextRunAt && <div className="text-xs text-dim mt-1" title={status.nextRunAt}>run berikutnya {fmtAgo(status.nextRunAt).replace(' ago', '')} lagi</div>}
         </div>
       </div>
 
       <div className="panel p-4 flex flex-col gap-4">
         <div className="flex items-center justify-between gap-4 flex-wrap">
-          <span className="eyebrow">Configuration</span>
+          <span className="eyebrow">Konfigurasi</span>
           <div className="flex gap-2">
             <button
               className="btn py-1! px-2! text-[0.6rem]!"
               disabled={runOnce.isPending || status?.running || status?.deepRunning}
-              title="One pass through the loop, within the per-pass budget."
+              title="Satu kali jalan dalam budget per-pass."
               onClick={() => runOnce.mutate('once')}
             >
-              {status?.running && !status?.deepRunning ? 'running…' : 'quick run'}
+              {status?.running && !status?.deepRunning ? 'berjalan…' : 'quick run'}
             </button>
             <button
               className="btn py-1! px-2! text-[0.6rem]!"
               disabled={runOnce.isPending || status?.running || status?.deepRunning}
-              title="Runs passes back to back until the budget is spent or nothing new turns up."
+              title="Jalan terus sampai budget habis atau tidak ada yang baru."
               onClick={() => runOnce.mutate('deep')}
             >
-              {status?.deepRunning ? 'deep running…' : `deep run (~${config.deepRunCredits.toLocaleString('en-US')} cr)`}
+              {status?.deepRunning ? 'deep run…' : `deep run (~${config.deepRunCredits.toLocaleString('en-US')} cr)`}
             </button>
             {(status?.running || status?.deepRunning) && (
               <button
                 className="btn btn-danger py-1! px-2! text-[0.6rem]!"
-                title="Finish the in-flight step, then abort the run"
+                title="Selesaikan step yang sedang jalan, lalu berhenti"
                 onClick={() => runOnce.mutate('stop')}
               >
-                stop run
+                stop
               </button>
             )}
             {config.enabled ? (

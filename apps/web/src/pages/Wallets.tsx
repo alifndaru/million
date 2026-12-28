@@ -22,12 +22,12 @@ function openCount(w: WalletRecord): number | null {
 }
 
 const ROSTER_FILTERS: FilterField<WalletRecord>[] = [
-  { key: 'openOnly', label: 'open positions only (excl. stables)', type: 'toggle', get: (w) => (openCount(w) ?? 0) > 0 },
-  { key: 'excludeFlags', label: 'Exclude tags', type: 'multi', options: FLAG_OPTIONS, get: (w) => w.metrics?.flags ?? [] },
-  { key: 'minWinRate', label: 'Win rate', type: 'min', unit: '%', get: (w) => (w.metrics?.winRate == null ? null : w.metrics.winRate * 100) },
-  { key: 'minPnl', label: 'Observed PnL', type: 'min', unit: 'SOL', get: (w) => observedPnlSol(w) },
-  { key: 'minOpen', label: 'Open positions', type: 'min', unit: 'count', get: (w) => openCount(w) },
-  { key: 'maxInactiveDays', label: 'Days since active', type: 'max', unit: 'days', get: (w) => (w.metrics?.lastSeen ? (Date.now() - new Date(w.metrics.lastSeen).getTime()) / 86_400_000 : null) },
+  { key: 'openOnly', label: 'hanya yang punya posisi aktif', type: 'toggle', get: (w) => (openCount(w) ?? 0) > 0 },
+  { key: 'excludeFlags', label: 'Sembunyikan tag', type: 'multi', options: FLAG_OPTIONS, get: (w) => w.metrics?.flags ?? [] },
+  { key: 'minWinRate', label: 'Min. win rate', type: 'min', unit: '%', get: (w) => (w.metrics?.winRate == null ? null : w.metrics.winRate * 100) },
+  { key: 'minPnl', label: 'Min. profit', type: 'min', unit: 'SOL', get: (w) => observedPnlSol(w) },
+  { key: 'minOpen', label: 'Min. posisi aktif', type: 'min', unit: 'jumlah', get: (w) => openCount(w) },
+  { key: 'maxInactiveDays', label: 'Maks. hari tidak aktif', type: 'max', unit: 'hari', get: (w) => (w.metrics?.lastSeen ? (Date.now() - new Date(w.metrics.lastSeen).getTime()) / 86_400_000 : null) },
 ];
 
 function rosterScore(w: WalletRecord): number | null {
@@ -138,14 +138,14 @@ export function Wallets() {
         { wallets: parsed, source: source || undefined },
         {
           onSuccess: (r) => {
-            setImportResult(`Imported ${r.imported} new wallet${r.imported === 1 ? '' : 's'}${r.skipped ? `, ${r.skipped} already in the roster` : ''}.`);
+            setImportResult(`Berhasil import ${r.imported} wallet baru${r.skipped ? `, ${r.skipped} sudah ada` : ''}.`);
             setRaw('');
           },
           onError: (e) => setParseError(e.message),
         },
       );
     } catch (e) {
-      setParseError(e instanceof Error ? e.message : 'Could not parse that input.');
+      setParseError(e instanceof Error ? e.message : 'Format tidak valid.');
     }
   };
 
@@ -220,30 +220,30 @@ export function Wallets() {
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h1 className="text-xl font-bold text-bright tracking-wide">Wallets</h1>
-        <p className="text-sm text-dim mt-1">Import the whale JSON, then analyze each wallet's recent swap history.</p>
+        <h1 className="text-xl font-bold text-bright tracking-wide">Daftar Wallet</h1>
+        <p className="text-sm text-dim mt-1">Import wallet whale, lalu analisis history trading mereka.</p>
       </div>
 
       <div className="panel p-4 flex flex-col gap-3">
-        <span className="eyebrow">Import</span>
+        <span className="eyebrow">Import Wallet</span>
         <textarea
           rows={3}
-          placeholder='Paste the whale JSON here — arrays, objects, or plain addresses all work'
+          placeholder='Paste alamat wallet di sini — bisa array, object, atau alamat langsung'
           value={raw}
           onChange={(e) => setRaw(e.target.value)}
           className="w-full resize-y"
         />
         <div className="flex flex-wrap items-center gap-3">
           <input
-            placeholder="source tag (e.g. friend-batch-1)"
+            placeholder="label sumber (contoh: grup-alpha-1)"
             value={source}
             onChange={(e) => setSource(e.target.value)}
             className="w-56"
           />
           <button className="btn" disabled={!raw.trim() || importWallets.isPending} onClick={() => doImport(raw)}>
-            {importWallets.isPending ? 'Importing…' : 'Import'}
+            {importWallets.isPending ? 'Mengimport…' : 'Import'}
           </button>
-          <button className="btn" onClick={() => fileRef.current?.click()}>Load .json file</button>
+          <button className="btn" onClick={() => fileRef.current?.click()}>Unggah file .json</button>
           <input
             ref={fileRef}
             type="file"
@@ -262,13 +262,13 @@ export function Wallets() {
 
       {!heliusOk && (
         <div className="panel p-3 text-xs text-warn border-warn!">
-          Analysis needs a Helius API key. Add HELIUS_API_KEY to apps/api/.env (free at dashboard.helius.dev) and restart the API.
+          Analisis butuh Helius API key. Tambahkan HELIUS_API_KEY ke apps/api/.env (gratis di dashboard.helius.dev) dan restart API.
         </div>
       )}
 
       <div className="panel">
         <div className="px-4 pt-4 pb-2 flex items-center justify-between gap-4">
-          <span className="eyebrow">Roster · {sorted.length !== wallets.length ? `${sorted.length} / ${wallets.length}` : wallets.length}</span>
+          <span className="eyebrow">Daftar Wallet · {sorted.length !== wallets.length ? `${sorted.length} / ${wallets.length}` : wallets.length}</span>
           <span className="mr-auto flex items-center gap-3">
             <FilterModal fields={ROSTER_FILTERS} state={filters} onChange={setFilters} />
             <button
@@ -282,7 +282,7 @@ export function Wallets() {
               }
               onClick={() => cleanChurn.mutate()}
             >
-              {cleanChurn.isPending ? 'cleaning…' : 'clean churn'}
+              {cleanChurn.isPending ? 'membersihkan…' : 'bersihkan sampah'}
             </button>
             {cleanChurn.data && (
               <span className="text-[0.6rem] text-dim" title={cleanChurn.data.byReason.map((r) => `${r.count} × ${r.reason}`).join('\n')}>
@@ -291,21 +291,21 @@ export function Wallets() {
             )}
             <button
               className="btn btn-danger py-1! px-2! text-[0.6rem]!"
-              title="Remove wallets with these flags from the roster. Their data is kept."
+              title="Hapus wallet dengan tag ini dari daftar. Data tetap tersimpan."
               onClick={() => setPurgeOpen(true)}
             >
-              purge…
+              hapus…
             </button>
             {purgeOpen &&
               createPortal(
                 <div className="fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4" onClick={() => setPurgeOpen(false)}>
                   <div className="panel panel-raised w-96 max-w-full p-5 flex flex-col gap-4" role="dialog" aria-label="Purge wallets" onClick={(e) => e.stopPropagation()}>
                     <div className="flex items-center justify-between">
-                      <span className="eyebrow">Purge wallets by flag</span>
+                      <span className="eyebrow">Hapus wallet berdasarkan tag</span>
                       <button type="button" className="text-dim hover:text-ink text-sm" onClick={() => setPurgeOpen(false)}>✕</button>
                     </div>
                     <p className="text-xs text-dim">
-                      Soft-delete: hidden everywhere, knowledge kept so the crawler never re-absorbs them.
+                      Soft-delete: disembunyikan, data tetap tersimpan agar crawler tidak menambahkan lagi.
                     </p>
                     {FLAG_OPTIONS.map((option) => {
                       const count = wallets.filter((w) => w.metrics?.flags.includes(option.value)).length;
@@ -375,7 +375,7 @@ export function Wallets() {
                           )
                         }
                       >
-                        {purgeJunk.isPending ? 'Purging…' : 'Purge selected'}
+                        {purgeJunk.isPending ? 'Menghapus…' : 'Hapus terpilih'}
                       </button>
                     </div>
                   </div>
@@ -383,7 +383,7 @@ export function Wallets() {
                 document.body,
               )}
             <input
-              placeholder="search address / label"
+              placeholder="cari alamat / label"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="w-56 py-1! text-xs"
@@ -398,42 +398,42 @@ export function Wallets() {
                   try { localStorage.setItem('million.groupOwners', e.target.checked ? 'on' : 'off'); } catch { /* ok */ }
                 }}
               />
-              group owners
+              grup pemilik sama
             </label>
           </span>
           {(pending.length > 0 || pendingJob.data?.running) && (
             <button
               className="btn"
               disabled={!heliusOk || pendingJob.data?.running || startPending.isPending}
-              title="Runs on the server — keeps going if you leave the page"
+              title="Berjalan di server — tetap lanjut meski halaman ditutup"
               onClick={() => startPending.mutate()}
             >
               {pendingJob.data?.running
                 ? `Analyzing ${pendingJob.data.done}/${pendingJob.data.total}…`
-                : `Analyze all pending (${pending.length})`}
+                : `Analisis semua (${pending.length})`}
             </button>
           )}
         </div>
         {wallets.length === 0 ? (
-          <p className="px-4 pb-4 text-sm text-dim">Roster is empty — import the JSON above to begin.</p>
+          <p className="px-4 pb-4 text-sm text-dim">Belum ada wallet — import wallet di atas untuk mulai.</p>
         ) : sorted.length === 0 ? (
-          <p className="px-4 pb-4 text-sm text-dim">No wallets match the filters — clear or loosen them.</p>
+          <p className="px-4 pb-4 text-sm text-dim">Tidak ada wallet yang sesuai filter — coba longgarkan filter.</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm font-mono">
               <thead>
                 <tr className="text-left text-dim text-xs">
                   <th className="pl-4 pr-0 py-2 w-8"></th>
-                  <th className="px-4 py-2 font-normal">wallet</th>
-                  <SortHeader label="label" colKey="label" sortKey={sortKey} dir={dir} onToggle={toggle} />
-                  <SortHeader label="score" colKey="score" sortKey={sortKey} dir={dir} onToggle={toggle} hint="Watched win rate and PnL. Blank until 3 round trips have been watched. Bots and farmed wallets aren't scored." />
-                  <SortHeader label="obs. WR" colKey="winRate" sortKey={sortKey} dir={dir} onToggle={toggle} hint="Share of watched round trips that made money." />
-                  <SortHeader label="observed PnL" colKey="pnl" sortKey={sortKey} dir={dir} onToggle={toggle} right hint="PnL from round trips watched from buy to sell." />
-                  <SortHeader label="unrealized" colKey="unrealized" sortKey={sortKey} dir={dir} onToggle={toggle} right hint="Open positions at current prices, refreshed every 5 minutes. Positions with no price are left out of both value and cost." />
-                  <SortHeader label="med. hold" colKey="hold" sortKey={sortKey} dir={dir} onToggle={toggle} />
-                  <SortHeader label="open" colKey="open" sortKey={sortKey} dir={dir} onToggle={toggle} hint="Positions still held, excluding stablecoins and dust below the size set in Screener → Analytics." />
-                  <SortHeader label="last active" colKey="lastSeen" sortKey={sortKey} dir={dir} onToggle={toggle} />
-                  <th className="px-4 py-2 font-normal">flags</th>
+                  <th className="px-4 py-2 font-normal">Alamat</th>
+                  <SortHeader label="Label" colKey="label" sortKey={sortKey} dir={dir} onToggle={toggle} />
+                  <SortHeader label="Skor" colKey="score" sortKey={sortKey} dir={dir} onToggle={toggle} hint="Skor berdasarkan win rate dan profit. Kosong sampai minimal 3 trade selesai. Bot tidak di-skor." />
+                  <SortHeader label="Win Rate" colKey="winRate" sortKey={sortKey} dir={dir} onToggle={toggle} hint="Persentase trade yang profit." />
+                  <SortHeader label="Profit/Loss" colKey="pnl" sortKey={sortKey} dir={dir} onToggle={toggle} right hint="Keuntungan/kerugian dari trade yang sudah ditutup." />
+                  <SortHeader label="Unrealized" colKey="unrealized" sortKey={sortKey} dir={dir} onToggle={toggle} right hint="Profit/loss dari posisi yang masih terbuka, update tiap 5 menit." />
+                  <SortHeader label="Hold" colKey="hold" sortKey={sortKey} dir={dir} onToggle={toggle} />
+                  <SortHeader label="Posisi" colKey="open" sortKey={sortKey} dir={dir} onToggle={toggle} hint="Jumlah posisi yang masih dipegang." />
+                  <SortHeader label="Terakhir" colKey="lastSeen" sortKey={sortKey} dir={dir} onToggle={toggle} />
+                  <th className="px-4 py-2 font-normal">Tag</th>
                   <th className="px-4 py-2 font-normal"></th>
                 </tr>
               </thead>
@@ -447,7 +447,7 @@ export function Wallets() {
                       <tr key={`owner-${row.ownerId}`} className="border-t border-line hover:bg-deck2 cursor-pointer" onClick={() => toggleGroup(row.ownerId)}>
                         <td className="pl-4 pr-0 py-2 text-neon">{isOpen ? '▾' : '▸'}</td>
                         <td className="px-4 py-2 text-bright font-semibold" colSpan={2}>
-                          Owner · {row.members.length} wallets
+                          Pemilik · {row.members.length} wallet
                           {rowGet.label(row) && <span className="text-dim font-normal ml-2">({rowGet.label(row)})</span>}
                         </td>
                         <td className="px-4 py-2">
@@ -460,7 +460,7 @@ export function Wallets() {
                         <td className="px-4 py-2 text-dim">—</td>
                         <td className="px-4 py-2 text-warn">{agg.open || <span className="text-dim">0</span>}</td>
                         <td className="px-4 py-2 text-dim whitespace-nowrap">{fmtAgo(agg.lastSeen ? new Date(agg.lastSeen).toISOString() : null)}</td>
-                        <td className="px-4 py-2 text-xs text-dim" colSpan={2}>pooled · click to {isOpen ? 'collapse' : 'expand'}</td>
+                        <td className="px-4 py-2 text-xs text-dim" colSpan={2}>digabung · klik untuk {isOpen ? 'tutup' : 'buka'}</td>
                       </tr>,
                       ...walletRows.map((w) => renderWalletRow(w, true)),
                     ];
@@ -475,9 +475,9 @@ export function Wallets() {
       </div>
 
       <div className="text-xs text-dim">
-        Wondering which of these are actually followable at our latency? The{' '}
-        <Link to="/copyability" className="text-neon hover:underline">copyability lab</Link>{' '}
-        replays their recent trades one candle late and measures how much edge survives.
+        Mau tahu wallet mana yang bisa di-copy dengan delay kita? Lihat{' '}
+        <Link to="/copyability" className="text-neon hover:underline">lab copyability</Link>{' '}
+        untuk simulasi trade dengan delay 1 candle.
       </div>
     </div>
   );
@@ -500,7 +500,7 @@ export function Wallets() {
                       <td className="px-4 py-2 text-ink">{w.label ?? <span className="text-dim">—</span>}</td>
                       <td className="px-4 py-2">
                         {(() => {
-                          if (w.metrics && isBotWallet(w.metrics)) return <span className="text-dim" title="Bot-flagged wallets are not scored — see flags">N/A</span>;
+                          if (w.metrics && isBotWallet(w.metrics)) return <span className="text-dim" title="Wallet bot tidak di-skor — lihat tag">N/A</span>;
                           const score = rosterScore(w);
                           if (score === null) return <span className="text-dim">—</span>;
                           return <span className={`font-bold ${score >= 50 ? 'text-profit' : score >= 0 ? 'text-ink' : 'text-loss'}`}>{score}</span>;
@@ -508,7 +508,7 @@ export function Wallets() {
                       </td>
                       <td className="px-4 py-2">{fmtPct(w.observed?.winRate ?? null)}</td>
                       <td className={`px-4 py-2 text-right ${(observedPnlSol(w) ?? 0) >= 0 ? 'text-profit' : 'text-loss'}`}>
-                        {w.observed?.trades ? fmtSol(observedPnlSol(w) ?? 0) : <span className="text-dim">unmeasured</span>}
+                        {w.observed?.trades ? fmtSol(observedPnlSol(w) ?? 0) : <span className="text-dim">belum ada</span>}
                       </td>
                       <td className={`px-4 py-2 text-right ${(w.unrealizedSol ?? 0) >= 0 ? 'text-profit' : 'text-loss'}`}>
                         {w.unrealizedSol == null ? <span className="text-dim">—</span> : fmtSol(w.unrealizedSol)}
@@ -537,7 +537,7 @@ export function Wallets() {
                           <button
                             className={`btn mr-2 py-1! px-2! text-[0.6rem]! ${w.subscribed ? 'text-void! bg-neon!' : ''}`}
                             disabled={setSubscribed.isPending}
-                            title={w.subscribed ? 'Streaming to the Live feed — click to unsubscribe' : 'Stream this wallet to the Live feed'}
+                            title={w.subscribed ? 'Sedang di-track — klik untuk berhenti' : 'Track wallet ini ke Live feed'}
                             onClick={() => setSubscribed.mutate({ address: w.address, subscribed: !w.subscribed })}
                           >
                             {w.subscribed ? 'sub ●' : 'sub'}
@@ -554,7 +554,7 @@ export function Wallets() {
                         )}
                         <button
                           className="text-xs text-dim hover:text-loss"
-                          title="Remove from roster"
+                          title="Hapus dari daftar"
                           onClick={() => removeWallet.mutate(w.address)}
                         >
                           ✕

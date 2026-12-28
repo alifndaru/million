@@ -25,7 +25,7 @@ function SubbedWalletsButton({ count }: { count: number }) {
   return (
     <>
       <button type="button" className="text-dim mt-1 hover:text-neon cursor-pointer underline decoration-dotted" onClick={() => setOpen(true)}>
-        {count} wallets subbed
+        {count} wallet di-subscribe
       </button>
       {open &&
         createPortal(
@@ -37,7 +37,7 @@ function SubbedWalletsButton({ count }: { count: number }) {
               onClick={(e) => e.stopPropagation()}
             >
               <div className="flex items-center justify-between">
-                <span className="eyebrow">Subscribed wallets · {subbed.length}/25</span>
+                <span className="eyebrow">Wallet Subscribe · {subbed.length}/25</span>
                 <span className="flex items-center gap-3">
                   {subbed.length > 0 && (
                     <button
@@ -45,10 +45,10 @@ function SubbedWalletsButton({ count }: { count: number }) {
                       className="text-xs text-dim hover:text-loss"
                       disabled={unsubAll.isPending}
                       onClick={() => {
-                        if (window.confirm(`Unsubscribe all ${subbed.length} wallets? The live feed goes silent until you sub again.`)) unsubAll.mutate();
+                        if (window.confirm(`Unsubscribe semua ${subbed.length} wallet? Live feed akan mati sampai subscribe lagi.`)) unsubAll.mutate();
                       }}
                     >
-                      unsub all
+                      unsub semua
                     </button>
                   )}
                   <button type="button" className="text-dim hover:text-ink text-sm" onClick={() => setOpen(false)}>✕</button>
@@ -57,11 +57,11 @@ function SubbedWalletsButton({ count }: { count: number }) {
               <div className="flex-1 min-h-0 overflow-y-auto">
                 {subbed.length === 0 ? (
                   <div className="py-6 text-center flex flex-col items-center gap-3">
-                    <p className="text-sm text-dim">No wallets subbed — sub them from their detail page, or all at once:</p>
+                    <p className="text-sm text-dim">Belum ada wallet di-subscribe — subscribe dari halaman detail, atau sekaligus:</p>
                     <button className="btn" disabled={subAll.isPending} onClick={() => subAll.mutate()}>
-                      {subAll.isPending ? 'Subbing…' : 'Sub all analyzed wallets'}
+                      {subAll.isPending ? 'Subscribing…' : 'Subscribe semua wallet'}
                     </button>
-                    <p className="text-xs text-dim">every analyzed, non-purged, non-infra wallet joins the feed</p>
+                    <p className="text-xs text-dim">semua wallet yang sudah dianalisis (bukan bot) akan di-subscribe</p>
                   </div>
                 ) : (
                   <ul>
@@ -113,26 +113,26 @@ export function Opportunities() {
     <div className="flex flex-col gap-6">
       <div className="flex items-start justify-between gap-6">
         <div className="flex-1 min-w-0 max-w-xl">
-          <h1 className="text-xl font-bold text-bright tracking-wide">Opportunities</h1>
+          <h1 className="text-xl font-bold text-bright tracking-wide">Peluang Trading</h1>
           <p className="text-sm text-dim mt-1">
-            A subbed wallet enters a pair that's new for it, sized, and the token survives the gauntlet.
-            Few signals, real-time — old open positions are noise; new entries are the news.
+            Wallet yang di-subscribe masuk ke token baru dengan ukuran cukup dan token lolos pengecekan.
+            Sinyal real-time — posisi lama adalah noise, entry baru adalah berita.
           </p>
         </div>
         <div className="text-right shrink-0 text-xs font-mono">
           <div className={`font-bold ${status?.connected ? 'text-profit' : 'text-loss'}`}>
-            {status?.connected ? '● FEED CONNECTED' : '○ FEED DOWN'}
+            {status?.connected ? '● FEED TERHUBUNG' : '○ FEED MATI'}
           </div>
           <SubbedWalletsButton count={status?.subscribedWallets ?? 0} />
         </div>
       </div>
 
       <div className="panel">
-        <div className="px-4 pt-4 pb-2 eyebrow">Signals · newest first</div>
+        <div className="px-4 pt-4 pb-2 eyebrow">Sinyal · terbaru dulu</div>
         {tokenSignals.length === 0 ? (
           <p className="px-4 pb-4 text-sm text-dim">
-            None yet. Sub quality wallets (wallet detail → Sub) and signals appear the moment one enters something new
-            that clears the checks.
+            Belum ada. Subscribe wallet berkualitas (halaman detail → Sub) dan sinyal akan muncul saat mereka masuk ke token baru
+            yang lolos pengecekan.
           </p>
         ) : (
           <ul>
