@@ -1,5 +1,6 @@
 import { Body, Controller, Get, Headers, HttpCode, Post, Query, Sse, UnauthorizedException } from '@nestjs/common';
 import { map } from 'rxjs';
+import { timingSafeEqual } from 'node:crypto';
 import { EventsBus } from '../common/events.bus';
 import { ConfigService } from '@nestjs/config';
 import type { HeliusTx } from '../analysis/helius.service';
@@ -9,6 +10,14 @@ import { ZodPipe } from '../zod.pipe';
 import { PrismaService } from '../prisma.service';
 import { LiveFeedService } from './live-feed.service';
 import { FlowsService } from './flows.service';
+
+/** Constant-time comparison. timingSafeEqual throws on unequal lengths, so length is checked first. */
+function sameSecret(given: string | undefined, expected: string): boolean {
+  if (!given) return false;
+  const a = Buffer.from(given);
+  const b = Buffer.from(expected);
+  return a.length === b.length && timingSafeEqual(a, b);
+}
 
 const ListSchema = z.object({ limit: z.coerce.number().int().min(1).max(500).default(100) });
 
@@ -43,7 +52,7 @@ export class LiveController {
   @HttpCode(200)
   async webhook(@Headers('authorization') auth: string | undefined, @Body() payload: unknown) {
     const secret = this.config.get<string>('WEBHOOK_SECRET');
-    if (secret && auth !== secret) throw new UnauthorizedException();
+    if (secret && !sameSecret(auth, secret)) throw new UnauthorizedException();
     const txs = Array.isArray(payload) ? (payload as HeliusTx[]) : [];
     void this.live.ingestWebhookTxs(txs).catch(() => undefined);
     return { received: txs.length };

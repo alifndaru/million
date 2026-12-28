@@ -30,16 +30,34 @@ export class DexScreenerService {
 
   /** Prices for many mints at once — 30 per request, so a whole open book costs one call. */
   async fetchPrices(mints: string[]): Promise<Map<string, number>> {
+    return (await this.fetchPricesDetailed(mints)).prices;
+  }
+
+  /**
+   * Like fetchPrices, but also reports which mints were never successfully asked.
+   * A mint missing from `prices` is ambiguous: the pool may be gone, or the request
+   * failed. Callers that mark tokens dead must use `unasked` to tell the two apart.
+   */
+  async fetchPricesDetailed(mints: string[]): Promise<{ prices: Map<string, number>; unasked: Set<string> }> {
     const out = new Map<string, number>();
     const depth = new Map<string, number>();
+    const unasked = new Set<string>();
     for (let i = 0; i < mints.length; i += 30) {
-      const batch = mints.slice(i, i + 30).join(',');
+      const chunk = mints.slice(i, i + 30);
+      const batch = chunk.join(',');
       const res = await fetch(`https://api.dexscreener.com/tokens/v1/solana/${batch}`, {
         headers: { accept: 'application/json' },
         signal: AbortSignal.timeout(15_000),
       }).catch(() => null);
-      if (!res?.ok) continue;
-      const pairs = (await res.json().catch(() => [])) as { baseToken?: { address?: string }; priceUsd?: string; liquidity?: { usd?: number } }[];
+      if (!res?.ok) {
+        chunk.forEach((m) => unasked.add(m));
+        continue;
+      }
+      const pairs = (await res.json().catch(() => null)) as { baseToken?: { address?: string }; priceUsd?: string; liquidity?: { usd?: number } }[] | null;
+      if (!Array.isArray(pairs)) {
+        chunk.forEach((m) => unasked.add(m)); // a body we cannot parse is a failed request, not a dead pool
+        continue;
+      }
       for (const p of pairs ?? []) {
         const mint = p.baseToken?.address;
         const price = p.priceUsd ? Number(p.priceUsd) : null;
@@ -53,7 +71,7 @@ export class DexScreenerService {
         }
       }
     }
-    return out;
+    return { prices: out, unasked };
   }
 
   /** Symbols for many mints at once — live events carry mints, humans need names. */

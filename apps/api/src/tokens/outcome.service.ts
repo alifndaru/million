@@ -129,19 +129,30 @@ export class OutcomeService implements OnModuleInit, OnModuleDestroy {
 
   /** Fill in windowed maxes for every row whose 24h window has not closed yet. */
   async sweep(): Promise<number> {
+    // least-recently-swept first (nulls first): a row that keeps failing gets its turn
+    // again only after the others, instead of blocking the front of the queue
     const open = await this.prisma.tokenOutcome.findMany({
       where: { resolvedAt: null, detectedAt: { lt: new Date() } },
-      orderBy: { detectedAt: 'asc' },
+      orderBy: [{ lastSweptAt: { sort: 'asc', nulls: 'first' } }, { detectedAt: 'asc' }],
       take: SWEEP_BATCH,
     });
     if (!open.length) return 0;
 
-    const prices = await this.dexscreener.fetchPrices([...new Set(open.map((o) => o.mint))]);
+    const { prices, unasked } = await this.dexscreener.fetchPricesDetailed([...new Set(open.map((o) => o.mint))]);
     const now = Date.now();
+    let updated = 0;
     for (const row of open) {
+      // the request for this mint never succeeded: say nothing about the token this round
+      // (not dead, not zero). Stamp it so it goes to the back of the queue.
+      if (unasked.has(row.mint)) {
+        await this.prisma.tokenOutcome.update({ where: { id: row.id }, data: { lastSweptAt: new Date() } });
+        continue;
+      }
+
       const age = now - row.detectedAt.getTime();
       const sample = prices.get(row.mint);
-      // no quote = pool gone. Counted as zero, not skipped, or dead tokens vanish from the data.
+      // the request worked and returned no quote: the pool is gone. Counted as zero, not
+      // skipped, or dead tokens vanish from the data.
       const price = sample ?? 0;
       const update: Record<string, unknown> = {};
 
@@ -154,10 +165,10 @@ export class OutcomeService implements OnModuleInit, OnModuleDestroy {
         update.resolvedAt = new Date();
       }
 
-
-      await this.prisma.tokenOutcome.update({ where: { id: row.id }, data: update });
+      await this.prisma.tokenOutcome.update({ where: { id: row.id }, data: { ...update, lastSweptAt: new Date() } });
+      updated++;
     }
-    this.log.log(`outcome sweep: ${open.length} token(s) updated`);
-    return open.length;
+    this.log.log(`outcome sweep: ${updated} of ${open.length} token(s) updated, ${unasked.size} mint(s) skipped after a failed request`);
+    return updated;
   }
 }

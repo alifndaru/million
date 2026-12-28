@@ -271,6 +271,7 @@ model TokenOutcome {
   maxPrice24hUsd Float?
   price24hUsd Float?
   resolvedAt  DateTime? // set once the 24h window closes and the row is final
+  lastSweptAt DateTime? // when a sweep last wrote this row; ordering by it stops a failing row from blocking the queue
   dead        Boolean   @default(false) // no quotable price at a sweep: pool gone, counted as zero
 
   @@index([verdict])
