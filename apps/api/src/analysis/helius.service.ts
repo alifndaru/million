@@ -102,8 +102,8 @@ export class HeliusService {
     url.searchParams.set('api-key', this.key());
     url.searchParams.set('limit', '100');
     url.searchParams.set('before', before);
-    const res = await this.guardedFetch(url, { signal: AbortSignal.timeout(30_000) }).catch(() => null);
-      if (!res?.ok) return [];
+    const res = await fetch(url, { signal: AbortSignal.timeout(30_000) }).catch(() => null);
+    if (!res?.ok) return [];
     return (await res.json()) as HeliusTx[];
   }
 
@@ -168,10 +168,12 @@ export class HeliusService {
     const all: { sig: string; t: number }[] = [];
     let before: string | undefined;
     for (let i = 0; i < maxCalls; i++) {
+      // a failing call must surface: swallowing it made "Helius refused" look like "no history"
+      // to the caller. Only an empty page means the walk is genuinely finished.
       const page = await this.rpc<SigRow[]>('getSignaturesForAddress', [
         address,
         before ? { limit: 1000, before } : { limit: 1000 },
-      ]).catch(() => null);
+      ]);
       if (!page?.length) break;
       for (const row of page) all.push({ sig: row.signature, t: (row.blockTime ?? 0) * 1000 });
       before = page[page.length - 1].signature;
@@ -195,13 +197,12 @@ export class HeliusService {
       url.searchParams.set('limit', '100');
       if (before) url.searchParams.set('before', before);
 
-      let res = await this.guardedFetch(url, { signal: AbortSignal.timeout(30_000) });
+      let res = await fetch(url, { signal: AbortSignal.timeout(30_000) });
       if (res.status === 404) break; // no transaction history for this address
-      // 429: retry with backoff — bursts (deep runs) must not poison analyses with empty data.
-      // A quota response already threw inside guardedFetch, so only passing throttles get here.
+      // 429: retry with backoff — bursts (deep runs) must not poison analyses with empty data
       for (let attempt = 0; res.status === 429 && attempt < 3; attempt++) {
         await new Promise((r) => setTimeout(r, 2_000 * (attempt + 1)));
-        res = await this.guardedFetch(url, { signal: AbortSignal.timeout(30_000) });
+        res = await fetch(url, { signal: AbortSignal.timeout(30_000) });
       }
       if (res.status === 429) {
         truncated = true; // still throttled after retries — give up on remaining pages

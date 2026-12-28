@@ -188,11 +188,17 @@ export function Discover() {
         {early.error && <p className="text-xs text-loss">{early.error.message}</p>}
         {early.data && (
           <>
-            <p className="text-xs text-dim">
-              {early.data.reachedLaunch
-                ? `✓ Sampai ke launch · ${early.data.scannedTxs} tx dibaca`
-                : `⚠ Belum sampai launch — hanya ${early.data.scannedSigs} signature dipindai. Hasil bukan pembeli pertama sebenarnya.`}
-            </p>
+            {early.data.scannedSigs === 0 ? (
+              <p className="text-xs text-warn">
+                Tidak ada transaksi yang bisa dibaca untuk token ini. Periksa alamatnya, atau token ini belum punya riwayat di Helius.
+              </p>
+            ) : (
+              <p className="text-xs text-dim">
+                {early.data.reachedLaunch
+                  ? `✓ Sampai ke launch · ${early.data.scannedTxs} tx dibaca`
+                  : `⚠ Belum sampai launch — hanya ${early.data.scannedSigs} signature dipindai. Hasil bukan pembeli pertama sebenarnya.`}
+              </p>
+            )}
             <div className="overflow-x-auto">
               <table className="w-full text-sm font-mono">
                 <thead>
