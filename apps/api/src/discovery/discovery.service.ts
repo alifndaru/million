@@ -30,6 +30,16 @@ const INFRA_ADDRESSES = new Set<string>([
 const DEFAULT_DEEP_BUCKETS = 24; // time checkpoints sampled across the token's life
 const EARLY_MAX_CANDIDATES = 50;
 
+/**
+ * Early AND big. `earlyScore` (sum of 1/rank) says how early a wallet was;
+ * log(1 + SOL) says how much it committed without letting one huge buy dominate.
+ * Both weights are assumptions, not measurements: check them against TokenOutcome
+ * before trusting the ranking.
+ */
+export function combinedEarlyScore(earlyScore: number, avgSolPerEarlyBuy: number): number {
+  return Math.round(earlyScore * Math.log1p(Math.max(0, avgSolPerEarlyBuy)) * 100) / 100;
+}
+
 export interface EarlyRankingRow {
   address: string;
   label: string | null;
@@ -37,6 +47,7 @@ export interface EarlyRankingRow {
   bestRank: number;
   earlyScore: number;
   avgSolPerEarlyBuy: number;
+  combinedScore: number; // earlyScore × log(1 + avgSolPerEarlyBuy): the sort key
   observedWinRate: number | null;
   observedTrades: number;
   flags: string[];
@@ -358,12 +369,13 @@ export class DiscoveryService {
           bestRank: e.bestRank,
           earlyScore: Math.round(e.earlyScore * 100) / 100,
           avgSolPerEarlyBuy: Math.round((e.solSum / e.tokens.size) * 100) / 100,
+          combinedScore: combinedEarlyScore(e.earlyScore, e.solSum / e.tokens.size),
           observedWinRate: w.observedTrades ? Math.round((w.observedWins / w.observedTrades) * 100) / 100 : null,
           observedTrades: w.observedTrades,
           flags: m?.flags ?? [],
         };
       })
-      .sort((a, b) => b.earlyScore - a.earlyScore)
+      .sort((a, b) => b.combinedScore - a.combinedScore)
       .slice(0, limit);
   }
 
